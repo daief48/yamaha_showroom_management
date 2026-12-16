@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\BikeBooking;
+use App\Services\InvoiceService;
 use Illuminate\Http\Request;
 
 /** Read-mostly lists: my orders, bike bookings, test rides. */
@@ -31,6 +32,13 @@ class MyActivityController extends Controller
         $booking->update(['status' => BookingStatus::Cancelled]);
 
         return back()->with('success', 'Booking cancelled.');
+    }
+
+    public function bikeBookingInvoice(BikeBooking $booking, InvoiceService $invoices)
+    {
+        $this->authorize('view', $booking);
+
+        return $invoices->downloadBikeBooking($booking);
     }
 
     public function testRides(Request $request)

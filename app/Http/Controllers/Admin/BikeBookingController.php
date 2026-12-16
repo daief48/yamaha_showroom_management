@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\Catalog\BookingStatusRequest;
 use App\Models\BikeBooking;
 use App\Services\AuditLogger;
 use App\Services\InventoryService;
+use App\Services\InvoiceService;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,11 @@ class BikeBookingController extends Controller
     public function show(BikeBooking $bikeBooking)
     {
         return view('admin.bike-bookings.show', ['booking' => $bikeBooking->load(['bike.brand', 'user']), 'next' => TestRideController::TRANSITIONS[$bikeBooking->status->value]]);
+    }
+
+    public function invoice(BikeBooking $bikeBooking, InvoiceService $invoices)
+    {
+        return $invoices->bikeBookingPdf($bikeBooking)->stream($invoices->bikeBookingFilename($bikeBooking));
     }
 
     public function updateStatus(BookingStatusRequest $request, BikeBooking $bikeBooking, InventoryService $inventory)

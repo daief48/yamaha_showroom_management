@@ -47,6 +47,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::middleware('permission:bookings.manage')->group(function () {
         Route::get('bike-bookings', [BikeBookingController::class, 'index'])->name('bike-bookings.index');
         Route::get('bike-bookings/{bikeBooking}', [BikeBookingController::class, 'show'])->name('bike-bookings.show');
+        Route::get('bike-bookings/{bikeBooking}/invoice', [BikeBookingController::class, 'invoice'])->name('bike-bookings.invoice');
         Route::patch('bike-bookings/{bikeBooking}/status', [BikeBookingController::class, 'updateStatus'])->name('bike-bookings.status');
     });
 });

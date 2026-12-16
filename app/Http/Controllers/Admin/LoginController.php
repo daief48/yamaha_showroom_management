@@ -14,8 +14,17 @@ use Illuminate\View\View;
 /** Dedicated staff/admin portal login, separate from the customer login. */
 class LoginController extends Controller
 {
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        $user = Auth::user();
+
+        // An admin who is already signed in skips straight to the dashboard.
+        if ($user && $user->isAdmin()) {
+            return redirect()->intended(Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin'));
+        }
+
+        // A lingering customer session must not block the staff sign-in page:
+        // show the form anyway so staff credentials can be entered.
         return view('admin.auth.login');
     }
 

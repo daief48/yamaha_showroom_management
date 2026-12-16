@@ -2,7 +2,10 @@
 @section('title', 'Booking '.$booking->booking_no)
 @section('content')
 <x-admin.page-header :title="'Booking '.$booking->booking_no" :subtitle="$booking->bike?->full_name">
-    <x-slot:actions><a href="{{ route('admin.bike-bookings.index') }}" class="btn-ghost btn-sm"><i data-lucide="arrow-left" class="h-4 w-4"></i>Back</a></x-slot:actions>
+    <x-slot:actions>
+        <a href="{{ route('admin.bike-bookings.invoice', $booking) }}" target="_blank" class="btn-ghost btn-sm"><i data-lucide="file-text" class="h-4 w-4"></i>Invoice PDF</a>
+        <a href="{{ route('admin.bike-bookings.index') }}" class="btn-ghost btn-sm"><i data-lucide="arrow-left" class="h-4 w-4"></i>Back</a>
+    </x-slot:actions>
 </x-admin.page-header>
 <div class="grid gap-6 lg:grid-cols-3">
     <section class="admin-card p-6 lg:col-span-2">
