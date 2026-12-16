@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Route;
 // Dedicated staff/admin portal — registered before the /admin group so it is not shadowed,
 // and intentionally NOT behind `guest`: the controller decides what to do with an existing
 // session, so a lingering customer login can never hijack the staff sign-in page.
-Route::get('/admin/login', [AdminLoginController::class, 'create'])->name('admin.login');
-Route::post('/admin/login', [AdminLoginController::class, 'store'])->middleware('throttle:20,1,login.attempt');
+Route::get('/admin/login', [AdminLoginController::class, 'create'])->middleware('admin.guard')->name('admin.login');
+Route::post('/admin/login', [AdminLoginController::class, 'store'])->middleware(['admin.guard', 'throttle:20,1,login.attempt']);
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -28,4 +28,5 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
 });
 
-Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+// Logout must work for whichever session is active — customer (`web`) or staff (`admin`).
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth:web,admin')->name('logout');

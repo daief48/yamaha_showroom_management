@@ -17,8 +17,8 @@ return [
         ['label' => 'Bikes', 'icon' => 'bike', 'route' => 'admin.bikes.index', 'permission' => 'bikes.manage'],
         ['label' => 'Brands', 'icon' => 'badge-check', 'route' => 'admin.brands.index', 'permission' => 'brands.manage'],
         ['label' => 'Bike Categories', 'icon' => 'layers', 'route' => ['admin.bike-categories.index', 'admin.categories.index'], 'permission' => 'categories.manage'],
-        ['label' => 'Test Rides', 'icon' => 'gauge', 'route' => ['admin.test-rides.index', 'admin.testrides.index'], 'permission' => 'testrides.manage'],
-        ['label' => 'Bike Bookings', 'icon' => 'calendar-check', 'route' => ['admin.bike-bookings.index', 'admin.bookings.index'], 'permission' => 'bookings.manage'],
+        ['label' => 'Test Rides', 'icon' => 'gauge', 'route' => ['admin.test-rides.index', 'admin.testrides.index'], 'permission' => 'testrides.manage', 'badge' => 'test_rides'],
+        ['label' => 'Bike Bookings', 'icon' => 'calendar-check', 'route' => ['admin.bike-bookings.index', 'admin.bookings.index'], 'permission' => 'bookings.manage', 'badge' => 'bike_bookings'],
     ]],
     ['group' => 'Spare Parts & Stock', 'items' => [
         ['label' => 'Spare Parts', 'icon' => 'cog', 'route' => ['admin.products.index', 'admin.parts.index'], 'permission' => 'parts.manage'],
@@ -26,21 +26,21 @@ return [
         ['label' => 'Inventory', 'icon' => 'boxes', 'route' => 'admin.inventory.index', 'permission' => 'inventory.manage'],
     ]],
     ['group' => 'Sales', 'items' => [
-        ['label' => 'Orders', 'icon' => 'shopping-bag', 'route' => 'admin.orders.index', 'permission' => 'orders.manage'],
+        ['label' => 'Orders', 'icon' => 'shopping-bag', 'route' => 'admin.orders.index', 'permission' => 'orders.manage', 'badge' => 'orders'],
         ['label' => 'Payments', 'icon' => 'credit-card', 'route' => 'admin.payments.index', 'permission' => 'payments.manage'],
         ['label' => 'Delivery', 'icon' => 'truck', 'route' => 'admin.delivery.index', 'permission' => 'delivery.manage'],
         ['label' => 'Coupons', 'icon' => 'ticket-percent', 'route' => 'admin.coupons.index', 'permission' => 'coupons.manage'],
     ]],
     ['group' => 'Service Center', 'items' => [
         ['label' => 'Services & Packages', 'icon' => 'wrench', 'route' => 'admin.services.index', 'permission' => 'services.manage'],
-        ['label' => 'Service Bookings', 'icon' => 'clipboard-list', 'route' => ['admin.service-bookings.index', 'admin.bookings.service.index'], 'permission' => 'bookings.manage'],
+        ['label' => 'Service Bookings', 'icon' => 'clipboard-list', 'route' => ['admin.service-bookings.index', 'admin.bookings.service.index'], 'permission' => 'bookings.manage', 'badge' => 'service_bookings'],
         ['label' => 'Mechanics', 'icon' => 'hard-hat', 'route' => 'admin.mechanics.index', 'permission' => 'mechanics.manage'],
     ]],
     ['group' => 'Customers', 'items' => [
         ['label' => 'Customers', 'icon' => 'users', 'route' => 'admin.customers.index', 'permission' => 'customers.manage'],
         ['label' => 'Customer Garage', 'icon' => 'warehouse', 'route' => 'admin.garage.index', 'permission' => 'garage.manage'],
         ['label' => 'Reviews', 'icon' => 'star', 'route' => 'admin.reviews.index', 'permission' => 'reviews.manage'],
-        ['label' => 'Messages', 'icon' => 'mail', 'route' => 'admin.contact-messages.index', 'permission' => 'content.manage'],
+        ['label' => 'Messages', 'icon' => 'mail', 'route' => 'admin.contact-messages.index', 'permission' => 'content.manage', 'badge' => 'messages'],
     ]],
     ['group' => 'Content', 'items' => [
         ['label' => 'Banners', 'icon' => 'image', 'route' => 'admin.banners.index', 'permission' => 'content.manage'],

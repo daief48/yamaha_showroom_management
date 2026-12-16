@@ -13,7 +13,10 @@ class ProfileController extends Controller
 {
     public function edit(Request $request)
     {
-        return view('customer.profile', ['user' => $request->user()]);
+        return view('customer.profile', [
+            'user' => $request->user(),
+            'addresses' => $request->user()->addresses()->orderByDesc('is_default')->latest()->get(),
+        ]);
     }
 
     public function update(UpdateProfileRequest $request, ImageUploader $uploader)

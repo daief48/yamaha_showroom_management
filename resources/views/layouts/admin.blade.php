@@ -14,6 +14,22 @@
     <title>{{ $pageTitle }} · Admin — {{ $siteName }}</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}">
     <script>document.documentElement.classList.add('js')</script>
+    <script>
+        // Admin theme (light default) — set before paint to avoid a flash, persisted in localStorage.
+        (function () {
+            var el = document.documentElement;
+            var t;
+            try { t = localStorage.getItem('admin-theme'); } catch (e) {}
+            if (t !== 'light' && t !== 'dark') { t = 'light'; }
+            el.setAttribute('data-admin-theme', t);
+            window.toggleAdminTheme = function () {
+                var next = el.getAttribute('data-admin-theme') === 'light' ? 'dark' : 'light';
+                el.setAttribute('data-admin-theme', next);
+                try { localStorage.setItem('admin-theme', next); } catch (e) {}
+                window.dispatchEvent(new CustomEvent('admin-theme-change', { detail: { theme: next } }));
+            };
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
     @stack('head')
 </head>
@@ -46,6 +62,12 @@
                     <ol class="flex items-center gap-2 text-sm text-muted"><li><a href="{{ url('/admin') }}" class="hover:text-white">Admin</a></li><li class="text-white/20">/</li><li class="truncate font-medium text-white">{{ $pageTitle }}</li></ol>
                 @endif
             </nav>
+
+            {{-- theme toggle --}}
+            <button type="button" onclick="window.toggleAdminTheme()" class="flex h-10 w-10 items-center justify-center rounded-xl text-white/70 transition hover:bg-white/5 hover:text-white" aria-label="Toggle light / dark theme" title="Toggle light / dark theme">
+                <i data-lucide="sun" class="theme-icon-sun h-5 w-5"></i>
+                <i data-lucide="moon" class="theme-icon-moon h-5 w-5"></i>
+            </button>
 
             {{-- notifications --}}
             <div class="relative" x-data="notificationCenter({{ (int) ($adminUnread ?? 0) }})" @click.outside="open=false">

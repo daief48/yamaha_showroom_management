@@ -176,3 +176,94 @@
 /* Toast animation */
 .toast-enter { animation: toast-in .5s var(--ease-out-expo) both; }
 @keyframes toast-in { from { opacity: 0; transform: translateX(40px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ============================================================
+   Admin LIGHT theme — scoped to html[data-admin-theme="light"].
+   The storefront and the default dark admin are untouched.
+   Works by (a) remapping the ink/muted/fg palette variables the
+   admin is built on and (b) flipping the white-based utilities and
+   component classes the admin chrome uses.
+   ============================================================ */
+html[data-admin-theme="light"] {
+    color-scheme: light;
+    --color-ink-950: #eef1f6;   /* app background      */
+    --color-ink-900: #ffffff;   /* cards / sidebar     */
+    --color-ink-800: #ffffff;   /* inputs / popovers   */
+    --color-ink-700: #e2e8f0;
+    --color-ink-600: #cbd5e1;
+    --color-muted:   #5b6472;   /* secondary text      */
+    --color-fg:      #0f172a;   /* primary text        */
+}
+
+/* Theme toggle icon: show sun on dark (→switch to light), moon on light (→switch to dark) */
+.theme-icon-sun { display: inline-flex; }
+.theme-icon-moon { display: none; }
+html[data-admin-theme="light"] .theme-icon-sun { display: none; }
+html[data-admin-theme="light"] .theme-icon-moon { display: inline-flex; }
+
+html[data-admin-theme="light"] body { background-color: var(--color-ink-950); }
+html[data-admin-theme="light"] ::-webkit-scrollbar-track { background: #e2e8f0; }
+html[data-admin-theme="light"] ::-webkit-scrollbar-thumb { background: #cbd5e1; border-color: #e2e8f0; }
+html[data-admin-theme="light"] ::selection { background: var(--color-brand-500); color: #fff; }
+
+/* --- white text utilities → dark ink --- */
+html[data-admin-theme="light"] .text-white      { color: #0f172a; }
+html[data-admin-theme="light"] .text-white\/80  { color: #1f2937; }
+html[data-admin-theme="light"] .text-white\/70  { color: #334155; }
+html[data-admin-theme="light"] .text-white\/60  { color: #475569; }
+html[data-admin-theme="light"] .text-white\/30  { color: #94a3b8; }
+html[data-admin-theme="light"] .text-white\/20  { color: #cbd5e1; }
+html[data-admin-theme="light"] .hover\:text-white:hover { color: #0f172a; }
+
+/* --- white borders → subtle slate --- */
+html[data-admin-theme="light"] .border-white\/5  { border-color: rgb(15 23 42 / .07); }
+html[data-admin-theme="light"] .border-white\/8  { border-color: rgb(15 23 42 / .09); }
+html[data-admin-theme="light"] .border-white\/10 { border-color: rgb(15 23 42 / .11); }
+html[data-admin-theme="light"] .border-white\/15 { border-color: rgb(15 23 42 / .14); }
+html[data-admin-theme="light"] .border-white\/20 { border-color: rgb(15 23 42 / .16); }
+html[data-admin-theme="light"] .hover\:border-white\/40:hover { border-color: rgb(15 23 42 / .30); }
+
+/* --- white fills → faint slate --- */
+html[data-admin-theme="light"] .bg-white\/5  { background-color: rgb(15 23 42 / .04); }
+html[data-admin-theme="light"] .bg-white\/8  { background-color: rgb(15 23 42 / .06); }
+html[data-admin-theme="light"] .bg-white\/10 { background-color: rgb(15 23 42 / .06); }
+html[data-admin-theme="light"] .bg-white\/15 { background-color: rgb(15 23 42 / .08); }
+html[data-admin-theme="light"] .hover\:bg-white\/5:hover  { background-color: rgb(15 23 42 / .05); }
+html[data-admin-theme="light"] .hover\:bg-white\/10:hover { background-color: rgb(15 23 42 / .07); }
+
+/* --- dividers & rings --- */
+html[data-admin-theme="light"] .divide-white\/5 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(15 23 42 / .08); }
+html[data-admin-theme="light"] .divide-white\/8 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(15 23 42 / .09); }
+html[data-admin-theme="light"] .ring-white\/15 { --tw-ring-color: rgb(15 23 42 / .14); }
+
+/* --- keep text legible on brand-red chips / avatars / active nav --- */
+html[data-admin-theme="light"] .bg-brand-500,
+html[data-admin-theme="light"] .bg-brand-600 { color: #fff; }
+
+/* --- accent text deepened for contrast on light --- */
+html[data-admin-theme="light"] .text-brand-400   { color: #b30500; }
+html[data-admin-theme="light"] .text-emerald-400 { color: #047857; }
+html[data-admin-theme="light"] .text-emerald-300 { color: #047857; }
+html[data-admin-theme="light"] .text-amber-400   { color: #b45309; }
+html[data-admin-theme="light"] .text-sky-400     { color: #0369a1; }
+html[data-admin-theme="light"] .text-violet-400  { color: #6d28d9; }
+html[data-admin-theme="light"] .text-red-400     { color: #dc2626; }
+
+/* --- component classes that inline white values --- */
+html[data-admin-theme="light"] .admin-card { border-color: rgb(15 23 42 / .09); box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 12px 32px -20px rgb(15 23 42 / .28); }
+html[data-admin-theme="light"] .card       { border-color: rgb(15 23 42 / .09); }
+html[data-admin-theme="light"] .hairline   { background: linear-gradient(90deg, transparent, rgb(15 23 42 / .14), transparent); }
+html[data-admin-theme="light"] .glass-strong { background: rgb(255 255 255 / .85); border-color: rgb(15 23 42 / .10); }
+
+html[data-admin-theme="light"] .btn-ghost { border-color: rgb(15 23 42 / .16); background-color: #ffffff; color: #0f172a; }
+html[data-admin-theme="light"] .btn-ghost:hover { border-color: rgb(15 23 42 / .30); background-color: rgb(15 23 42 / .04); }
+html[data-admin-theme="light"] .btn-dark { border-color: rgb(15 23 42 / .12); background-color: #0f172a; color: #ffffff; }
+html[data-admin-theme="light"] .btn-dark:hover { background-color: #1e293b; }
+
+html[data-admin-theme="light"] .field { border-color: rgb(15 23 42 / .14); background-color: #ffffff; color: #0f172a; }
+html[data-admin-theme="light"] .field:hover { border-color: rgb(15 23 42 / .24); }
+html[data-admin-theme="light"] .field::placeholder { color: #94a3b8; }
+html[data-admin-theme="light"] .label { color: #5b6472; }
+
+/* --- logo crossbar (inline white fill) stays visible on white chrome --- */
+html[data-admin-theme="light"] svg path[fill="#fff"] { fill: #0f172a; }

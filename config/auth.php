@@ -42,6 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Dedicated staff/admin guard — kept completely separate from the customer `web`
+        // guard so an admin session is never treated as a logged-in customer (and vice versa).
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

@@ -8,6 +8,10 @@
         ['Contact', url('/contact'), 'contact', null],
     ];
     $user = auth()->user();
+    // Staff/admins are never treated as a logged-in customer on the storefront — the admin
+    // panel is a completely separate session. Show them the guest UI here.
+    $isStaff = $user && method_exists($user, 'isAdmin') && $user->isAdmin();
+    $storeUser = $isStaff ? null : $user;
     $logout = Route::has('logout') ? route('logout') : url('/logout');
 @endphp
 <header class="fixed inset-x-0 top-0 z-50 transition-all duration-500"
@@ -51,24 +55,32 @@
                 <span data-cart-count="{{ $navCartCount ?? 0 }}" x-cloak x-show="$store.cart.count>0" x-text="$store.cart.count" class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold"></span>
             </button>
 
+            {{-- notifications (signed-in customers only) --}}
+            @if ($storeUser)
+                @php $navUnread = $storeUser->unreadNotifications()->count(); @endphp
+                <a href="{{ route('customer.notifications.index') }}" class="relative flex h-10 w-10 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
+                   aria-label="Notifications{{ $navUnread ? ' ('.$navUnread.' unread)' : '' }}">
+                    <i data-lucide="bell" class="h-[18px] w-[18px]"></i>
+                    @if ($navUnread)
+                        <span class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold">{{ $navUnread > 9 ? '9+' : $navUnread }}</span>
+                    @endif
+                </a>
+            @endif
+
             {{-- user --}}
             <div class="relative hidden sm:block" @click.outside="userMenu=false">
-                @auth
+                @if ($storeUser)
                     <button type="button" @click="userMenu=!userMenu" class="flex h-10 items-center gap-2 rounded-full border border-white/10 bg-white/5 pl-1 pr-3 transition hover:bg-white/10" aria-haspopup="true" :aria-expanded="userMenu">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-xs font-bold uppercase">{{ mb_substr($user->name, 0, 1) }}</span>
-                        <span class="max-w-[90px] truncate text-xs font-medium">{{ explode(' ', $user->name)[0] }}</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-xs font-bold uppercase">{{ mb_substr($storeUser->name, 0, 1) }}</span>
+                        <span class="max-w-[90px] truncate text-xs font-medium">{{ explode(' ', $storeUser->name)[0] }}</span>
                         <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-muted"></i>
                     </button>
                     <div x-cloak x-show="userMenu" x-transition.origin.top.right.duration.200ms class="glass-strong absolute right-0 top-full mt-3 w-60 overflow-hidden rounded-2xl p-2 shadow-2xl">
-                        <div class="px-3 py-2"><p class="truncate text-sm font-semibold">{{ $user->name }}</p><p class="truncate text-xs text-muted">{{ $user->email }}</p></div>
+                        <div class="px-3 py-2"><p class="truncate text-sm font-semibold">{{ $storeUser->name }}</p><p class="truncate text-xs text-muted">{{ $storeUser->email }}</p></div>
                         <div class="hairline my-1"></div>
-                        @if (method_exists($user, 'isAdmin') && $user->isAdmin())
-                            <a href="{{ url('/admin') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-brand-400 transition hover:bg-white/5"><i data-lucide="shield-check" class="h-4 w-4"></i>Admin panel</a>
-                        @else
-                            @foreach ([['layout-dashboard', 'Dashboard', '/dashboard'], ['warehouse', 'My Garage', '/garage'], ['heart', 'Wishlist', '/wishlist'], ['package-search', 'Track Order', '/orders/track']] as [$ic, $lb, $ur])
-                                <a href="{{ url($ur) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"><i data-lucide="{{ $ic }}" class="h-4 w-4 text-muted"></i>{{ $lb }}</a>
-                            @endforeach
-                        @endif
+                        @foreach ([['layout-dashboard', 'Dashboard', '/dashboard'], ['warehouse', 'My Garage', '/garage'], ['heart', 'Wishlist', '/wishlist'], ['package-search', 'Track Order', '/orders/track']] as [$ic, $lb, $ur])
+                            <a href="{{ url($ur) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"><i data-lucide="{{ $ic }}" class="h-4 w-4 text-muted"></i>{{ $lb }}</a>
+                        @endforeach
                         <div class="hairline my-1"></div>
                         <form method="POST" action="{{ $logout }}">@csrf<button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"><i data-lucide="log-out" class="h-4 w-4 text-muted"></i>Log out</button></form>
                     </div>
@@ -77,7 +89,7 @@
                         <a href="{{ url('/login') }}" class="px-3 text-[13px] font-medium uppercase tracking-wider text-white/70 transition hover:text-white">Login</a>
                         <a href="{{ url('/register') }}" class="btn-primary btn-sm">Register</a>
                     </div>
-                @endauth
+                @endif
             </div>
 
             <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full text-white lg:hidden" @click="mobile=true" aria-label="Open menu"><i data-lucide="menu" class="h-6 w-6"></i></button>
@@ -119,17 +131,14 @@
             @endforeach
         </nav>
         <div class="mt-8 grid grid-cols-2 gap-3">
-            @auth
-                @if (method_exists($user, 'isAdmin') && $user->isAdmin())
-                    <a href="{{ url('/admin') }}" class="btn-ghost">Admin panel</a>
-                @else
-                    <a href="{{ url('/dashboard') }}" class="btn-ghost">Dashboard</a>
-                @endif
+            @if ($storeUser)
+                <a href="{{ url('/dashboard') }}" class="btn-ghost">Dashboard</a>
                 <form method="POST" action="{{ $logout }}">@csrf<button class="btn-primary btn-block">Log out</button></form>
+                <a href="{{ route('customer.notifications.index') }}" class="btn-ghost col-span-2"><i data-lucide="bell" class="h-4 w-4"></i> Notifications</a>
             @else
                 <a href="{{ url('/login') }}" class="btn-ghost">Login</a>
                 <a href="{{ url('/register') }}" class="btn-primary">Register</a>
-            @endauth
+            @endif
             <a href="{{ url('/wishlist') }}" class="btn-ghost col-span-2"><i data-lucide="heart" class="h-4 w-4"></i> Wishlist</a>
         </div>
     </div>

@@ -5,16 +5,16 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\AddressRequest;
 use App\Models\Address;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AddressController extends Controller
 {
     use \Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
-    public function index(Request $request)
+    public function index()
     {
-        return view('customer.addresses.index', ['addresses' => $request->user()->addresses()->orderByDesc('is_default')->latest()->get()]);
+        // Addresses now live inside the customer profile page.
+        return redirect()->route('customer.profile');
     }
 
     public function create()
@@ -34,7 +34,7 @@ class AddressController extends Controller
             $user->addresses()->create($data);
         });
 
-        return redirect()->route('addresses.index')->with('success', 'Address saved.');
+        return redirect()->route('customer.profile')->with('success', 'Address saved.');
     }
 
     public function edit(Address $address)
@@ -56,7 +56,7 @@ class AddressController extends Controller
             $address->update($data);
         });
 
-        return redirect()->route('addresses.index')->with('success', 'Address updated.');
+        return redirect()->route('customer.profile')->with('success', 'Address updated.');
     }
 
     public function makeDefault(Address $address)

@@ -29,5 +29,43 @@
         </div>
         <button class="btn-primary">Update password</button>
     </form>
+
+    <section class="card space-y-5 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="font-display text-lg font-semibold">Address book</h2>
+                <p class="mt-1 text-sm text-muted">Saved delivery addresses used at checkout.</p>
+            </div>
+            <a href="{{ route('addresses.create') }}" class="btn-primary btn-sm"><i data-lucide="plus" class="h-4 w-4"></i> Add address</a>
+        </div>
+
+        @if ($addresses->isEmpty())
+            <div class="rounded-card border border-dashed border-white/10 p-8 text-center">
+                <i data-lucide="map-pin" class="mx-auto h-8 w-8 text-muted"></i>
+                <p class="mt-3 text-sm text-muted">No saved addresses yet. Add one to speed up checkout.</p>
+                <a href="{{ route('addresses.create') }}" class="btn-ghost btn-sm mt-4"><i data-lucide="plus" class="h-4 w-4"></i> Add address</a>
+            </div>
+        @else
+            <div class="grid gap-4 md:grid-cols-2">
+                @foreach ($addresses as $a)
+                    <div class="rounded-card border border-white/10 p-5">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="font-display font-semibold">{{ $a->label }}</p>
+                            @if ($a->is_default)<x-badge color="green">Default</x-badge>@endif
+                        </div>
+                        <p class="mt-3 text-sm">{{ $a->name }} · {{ $a->phone }}</p>
+                        <p class="mt-1 text-sm text-muted">{{ $a->full_address }}</p>
+                        <div class="mt-4 flex flex-wrap items-center gap-2">
+                            <a href="{{ route('addresses.edit', $a) }}" class="btn-ghost btn-sm">Edit</a>
+                            @unless ($a->is_default)
+                                <form method="POST" action="{{ route('addresses.default', $a) }}">@csrf @method('PATCH')<button class="btn-ghost btn-sm">Make default</button></form>
+                            @endunless
+                            <x-admin.confirm-delete :action="route('addresses.destroy', $a)" title="Delete address?" text="This address will be removed from your account." label="Delete" />
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </section>
 </div>
 @endsection

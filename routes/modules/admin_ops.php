@@ -13,7 +13,7 @@ use App\Http\Controllers\Admin\ServiceBookingController;
 use App\Http\Controllers\Admin\ServiceController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     // Orders
     Route::middleware('permission:orders.manage')->group(function () {
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');

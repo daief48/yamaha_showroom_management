@@ -8,7 +8,6 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class RegisterController extends Controller
@@ -27,13 +26,11 @@ class RegisterController extends Controller
             'password' => $request->validated('password'),
             'role_id' => Role::firstOrCreate(['slug' => 'customer'], ['name' => 'Customer'])->id,
             'is_active' => true,
-            'last_login_at' => now(),
         ]);
 
         event(new Registered($user));
-        Auth::login($user);
-        $request->session()->regenerate();
 
-        return redirect(LoginController::homeFor($user))->with('success', 'Welcome to Apex Motors, '.$user->name.'!');
+        // Do not auto-login: send the new customer to the login page to sign in.
+        return redirect()->route('login')->with('status', 'Account created successfully. Please sign in to continue.');
     }
 }

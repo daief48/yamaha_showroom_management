@@ -38,14 +38,36 @@ class LoginController extends Controller
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->saveQuietly();
 
-        return redirect()->intended(self::homeFor($user));
+        return redirect()->to($this->safeIntended($request, self::homeFor($user)));
+    }
+
+    /**
+     * Resolve where to send a freshly authenticated customer. A stale "intended" URL
+     * pointing into the admin area must never apply to a customer sign-in, so those are
+     * ignored in favour of the customer home.
+     */
+    private function safeIntended(Request $request, string $fallback): string
+    {
+        $intended = $request->session()->pull('url.intended');
+
+        if (is_string($intended) && $intended !== '') {
+            $path = parse_url($intended, PHP_URL_PATH) ?: '';
+            if (! preg_match('#^/admin(/|$)#', $path)) {
+                return $intended;
+            }
+        }
+
+        return $fallback;
     }
 
     public function destroy(Request $request): RedirectResponse
     {
-        $wasAdmin = $request->user()?->isAdmin() ?? false;
+        // The customer (`web`) and staff (`admin`) sessions are independent guards; a logout
+        // clears both and tears down the shared session, so neither side is left signed in.
+        $wasAdmin = Auth::guard('admin')->check();
 
         Auth::guard('web')->logout();
+        Auth::guard('admin')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
