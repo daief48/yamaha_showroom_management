@@ -62,11 +62,12 @@
                     <div x-cloak x-show="userMenu" x-transition.origin.top.right.duration.200ms class="glass-strong absolute right-0 top-full mt-3 w-60 overflow-hidden rounded-2xl p-2 shadow-2xl">
                         <div class="px-3 py-2"><p class="truncate text-sm font-semibold">{{ $user->name }}</p><p class="truncate text-xs text-muted">{{ $user->email }}</p></div>
                         <div class="hairline my-1"></div>
-                        @foreach ([['layout-dashboard', 'Dashboard', '/dashboard'], ['warehouse', 'My Garage', '/garage'], ['heart', 'Wishlist', '/wishlist'], ['package-search', 'Track Order', '/orders/track']] as [$ic, $lb, $ur])
-                            <a href="{{ url($ur) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"><i data-lucide="{{ $ic }}" class="h-4 w-4 text-muted"></i>{{ $lb }}</a>
-                        @endforeach
                         @if (method_exists($user, 'isAdmin') && $user->isAdmin())
                             <a href="{{ url('/admin') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-brand-400 transition hover:bg-white/5"><i data-lucide="shield-check" class="h-4 w-4"></i>Admin panel</a>
+                        @else
+                            @foreach ([['layout-dashboard', 'Dashboard', '/dashboard'], ['warehouse', 'My Garage', '/garage'], ['heart', 'Wishlist', '/wishlist'], ['package-search', 'Track Order', '/orders/track']] as [$ic, $lb, $ur])
+                                <a href="{{ url($ur) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"><i data-lucide="{{ $ic }}" class="h-4 w-4 text-muted"></i>{{ $lb }}</a>
+                            @endforeach
                         @endif
                         <div class="hairline my-1"></div>
                         <form method="POST" action="{{ $logout }}">@csrf<button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"><i data-lucide="log-out" class="h-4 w-4 text-muted"></i>Log out</button></form>
@@ -119,7 +120,11 @@
         </nav>
         <div class="mt-8 grid grid-cols-2 gap-3">
             @auth
-                <a href="{{ url('/dashboard') }}" class="btn-ghost">Dashboard</a>
+                @if (method_exists($user, 'isAdmin') && $user->isAdmin())
+                    <a href="{{ url('/admin') }}" class="btn-ghost">Admin panel</a>
+                @else
+                    <a href="{{ url('/dashboard') }}" class="btn-ghost">Dashboard</a>
+                @endif
                 <form method="POST" action="{{ $logout }}">@csrf<button class="btn-primary btn-block">Log out</button></form>
             @else
                 <a href="{{ url('/login') }}" class="btn-ghost">Login</a>

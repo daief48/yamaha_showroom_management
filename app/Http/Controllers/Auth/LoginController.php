@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
-use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,26 +21,35 @@ class LoginController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-        $request->session()->regenerate();
 
         /** @var User $user */
         $user = Auth::user();
-        $user->forceFill(['last_login_at' => now()])->saveQuietly();
 
+        // Staff accounts sign in through the dedicated admin portal, not here.
         if ($user->isAdmin()) {
-            AuditLogger::log('login', $user, [], $user->id);
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('admin.login')
+                ->with('status', 'Staff members sign in through the admin portal.');
         }
+
+        $request->session()->regenerate();
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();
 
         return redirect()->intended(self::homeFor($user));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        $wasAdmin = $request->user()?->isAdmin() ?? false;
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect($wasAdmin && Route::has('admin.login') ? route('admin.login') : '/');
     }
 
     /** Post-login landing URL by role (route names are owned by other modules; falls back to '/'). */
