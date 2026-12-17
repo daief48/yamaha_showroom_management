@@ -98,11 +98,11 @@ if [ -n "$BASE" ] && git merge-base --is-ancestor "$BASE" HEAD; then
   done
   # Names git can only print C-quoted (quotes, backslashes, control chars) — let the mirror handle them.
   if grep -q '^"' "$T/deploy-all.txt"; then
-    echo "::warning::a changed path needs C-quoting -> full mirror (slow)"
+    echo "::warning::a changed path needs C-quoting -> full upload (release.zip)"
     MODE=full
   fi
 elif [ "${FULL_UPLOAD:-false}" != true ]; then
-  echo "::warning::live state '${STATE//$'\n'/ }' gives no usable base for $HEAD_SHA -> full mirror (slow)"
+  echo "::warning::live state '${STATE//$'\n'/ }' gives no usable base for $HEAD_SHA -> full upload (release.zip)"
 fi
 
 # 2. What goes up
@@ -141,11 +141,35 @@ if [ "$MODE" = diff ]; then
   sed 's/^/   /' "$T/deploy-changed.txt"
 fi
 
-# 3. lftp script: marker, upload, plain SHA last, then retired files
+# 3. Build the upload. A diff mirrors only the staged changed files; a full
+#    release goes up as ONE release.zip that public/setup.php extracts server
+#    side — thousands of vendor/ files over FTPS, one TLS handshake each, is far
+#    too slow to mirror (that was the first-deploy bottleneck this replaces).
 printf '%s\n' "$MARK" > "$T/deploy-mark.txt"
 sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' \
     -e "s#^\(tests\|docs\|\.git\|\.github\)/\$#rm -r -f $ROOT/\1#;t" -e "s#^#rm -f $ROOT/#" \
     deploy/retired-files.txt > "$T/retired.lftp"
+
+if [ "$MODE" = full ]; then
+  # Zip EXACTLY a file list, not `zip . -x <globs>`: exclude-glob matching against a
+  # "." root is fragile across zip builds, and a silently-missed exclude would pull in
+  # node_modules/ or .git/. git ls-files already omits the gitignored node_modules/,
+  # vendor/ and public/build/, so add vendor/ and public/build/ back explicitly. Tracked
+  # .gitkeep/.gitignore files are kept, so empty runtime dirs (storage/framework/*) exist.
+  # public/setup.php is dropped — it uploads on its own and must not be overwritten while
+  # it is the running extractor; .env is never tracked, so the server's stays untouched.
+  rm -f "$T/release.zip"
+  {
+    git ls-files
+    [ -d vendor ]       && find vendor -type f ! -path 'vendor/bin/*'
+    [ -d public/build ] && find public/build -type f
+  } | grep -Ev '^(\.github/|\.env$|tests/|docs/|deploy/|public/robots\.txt$|public/version\.txt$|public/setup\.php$)' \
+    | sort -u > "$T/zip-list.txt"
+  zip -qX "$T/release.zip" -@ < "$T/zip-list.txt" \
+    || { echo "::error::building release.zip failed"; exit 1; }
+  echo "== full release.zip: $(wc -l < "$T/zip-list.txt") files, $(du -h "$T/release.zip" | cut -f1)"
+fi
+
 {
   echo "$SETTINGS"
   # A fresh docroot has no public/ yet (put never creates folders). This runs before
@@ -153,24 +177,27 @@ sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' \
   echo "mkdir -p -f \"$ROOT/public\""
   # A failed transfer must fail the job, else the rm lines at the end set the exit code.
   echo "set cmd:fail-exit yes"
+  # The marker goes up first; the plain SHA is written only once the release is fully
+  # live (diff: after the mirror below; full: by setup.php after it extracts the zip).
   echo "put \"$T/deploy-mark.txt\" -o \"$ROOT/public/version.txt\""
-  # --upload-older: a reverted/downgraded file (older, maybe the same size) must still
-  # replace the newer one; unchanged vendor files keep identical archive times and are
-  # still skipped.
   if [ "$MODE" = diff ]; then
+    # --upload-older: a reverted/downgraded file (older, maybe the same size) must still
+    # replace the newer one; unchanged vendor files keep identical archive times and are
+    # still skipped.
     echo "mirror -R --verbose --overwrite --upload-older \"$STAGE\" \"${ROOT:-/}\""
+    echo "put \"public/version.txt\" -o \"$ROOT/public/version.txt\""
   else
-    printf '%s \\\n' "mirror -R --verbose --overwrite --upload-older" \
-      "--exclude-glob .git*" "--exclude '^\.git/'" "--exclude '^\.github/'" "--exclude '^\.env'" \
-      "--exclude '^node_modules/'" "--exclude '^tests/'" "--exclude '^docs/'" \
-      "--exclude '^deploy/'" "--exclude '^public/robots\.txt$'" "--exclude '^public/version\.txt$'"
-    echo ". ${ROOT:-/}"
+    echo "put \"public/setup.php\" -o \"$ROOT/public/setup.php\""
+    echo "put \"$T/release.zip\" -o \"$ROOT/release.zip\""
   fi
-  echo "put \"public/version.txt\" -o \"$ROOT/public/version.txt\""
   echo "source \"$T/retired.lftp\""
   echo "bye"
 } > "$T/deploy-upload.lftp"
 
 echo "== mode: $MODE"
 ftp < "$T/deploy-upload.lftp"
-echo "== upload done ($MODE), $HEAD_SHA live"
+if [ "$MODE" = full ]; then
+  echo "== uploaded release.zip + setup.php — setup.php extracts it and stamps $HEAD_SHA"
+else
+  echo "== upload done ($MODE), $HEAD_SHA live"
+fi

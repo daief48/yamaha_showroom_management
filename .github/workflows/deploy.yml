@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       full_upload:
-        description: 'Upload every file (vendor included, slow) — normally off: only changed files go'
+        description: 'Send the whole app as one release.zip (re-extracts everything) — normally off: only changed files go'
         type: boolean
         default: false
 
@@ -69,27 +69,33 @@ jobs:
           npm ci
           npm run build
 
-      - name: FTP upload (changed files only — full mirror if the live version is unknown)
+      - name: FTP upload (changed files only — one release.zip if the live version is unknown)
         env:
           FTP_USER: ${{ secrets.FTP_USERNAME }}
           FTP_PASS: ${{ secrets.FTP_PASSWORD }}
           FULL_UPLOAD: ${{ inputs.full_upload }}
         run: |
           command -v lftp >/dev/null || sudo apt-get install -y -qq lftp
+          command -v zip  >/dev/null || sudo apt-get install -y -qq zip
           bash deploy/ftp-deploy.sh "ftp://${{ secrets.FTP_SERVER }}"
 
-      # Runs the new release's migrations and clears the previous release's caches.
-      # public/setup.php refuses to do anything without APP_KEY, so nobody else can call it.
-      # The root .htaccess blocks root-level *.php, hence the /public/ path.
-      - name: Run live migrations
+      # On a full deploy this also extracts release.zip (uploaded as one file above);
+      # on an incremental deploy there is no zip and it just migrates. Either way it
+      # clears the previous release's caches and, on success, stamps version.txt so the
+      # next push goes incremental. setup.php refuses to act without APP_KEY, so nobody
+      # else can call it. The root .htaccess blocks root-level *.php, hence /public/.
+      - name: Extract bundle & run live migrations
         env:
           SETUP_KEY: ${{ secrets.SETUP_KEY }}
         run: |
           sleep 15
+          VER=$(git rev-parse --short HEAD)
           # -G --data-urlencode: the key is the tail of a base64 APP_KEY and can hold + / =,
           # which must be percent-encoded or the server reads the wrong key and returns 403.
-          curl -fsS --max-time 120 --retry 2 --retry-delay 10 -G \
+          # --max-time 300: a full deploy extracts vendor's ~10k files here first.
+          curl -fsS --max-time 300 --retry 2 --retry-delay 15 -G \
             --data-urlencode "key=$SETUP_KEY" \
+            --data-urlencode "ver=$VER" \
             "https://neonauto.com.bd/public/setup.php" \
-            || { echo "::error::Live migration FAILED — the site will 500 if new columns are missing"; exit 1; }
-          echo "== LIVE MIGRATIONS OK =="
+            || { echo "::error::Live setup FAILED — extraction or migration did not complete"; exit 1; }
+          echo "== LIVE SETUP OK =="

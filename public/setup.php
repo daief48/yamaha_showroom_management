@@ -19,7 +19,46 @@
  *             fresh install; refuses once the database already has accounts.
  *   &admin=1  create/refresh the admin login (admin@gmail.com) — idempotent, safe
  *             to run on a live site. CHANGE THE PASSWORD after first sign-in.
+ *   &ver=<sha> stamp public/version.txt after a clean run — the deploy pipeline
+ *             uses it to mark the release fully live (set automatically).
  */
+
+// ---------------------------------------------------------------------------
+// Phase 0 — extract a full-deploy bundle, if one was just uploaded.
+//
+// This runs in plain PHP, BEFORE requiring vendor/autoload.php, because on a
+// fresh (or freshly cleaned) server vendor/ does not exist yet — it lives
+// inside release.zip. Uploading one zip and extracting it here is far faster
+// than mirroring vendor's ~10k files over FTPS one TLS handshake at a time.
+// An incremental deploy uploads no zip, so this block is simply skipped.
+// ---------------------------------------------------------------------------
+$root = dirname(__DIR__);               // docroot == Laravel base path
+$bundle = $root . '/release.zip';
+
+if (is_file($bundle)) {
+    setup_verify_key($root);            // guard the extractor (vendor not loaded yet)
+
+    if (! class_exists('ZipArchive')) {
+        http_response_code(500);
+        exit("ERROR: PHP 'zip' extension is not enabled — cannot extract release.zip\n");
+    }
+
+    @set_time_limit(0);
+    @ignore_user_abort(true);
+
+    $za = new ZipArchive();
+    if ($za->open($bundle) !== true) {
+        http_response_code(500);
+        exit("ERROR: could not open release.zip\n");
+    }
+    if (! $za->extractTo($root)) {
+        $za->close();
+        http_response_code(500);
+        exit("ERROR: extracting release.zip failed\n");
+    }
+    $za->close();
+    @unlink($bundle);                   // so a retried call does not extract twice
+}
 
 require __DIR__ . '/../vendor/autoload.php';
 $app = require __DIR__ . '/../bootstrap/app.php';
@@ -79,4 +118,35 @@ if (($_GET['admin'] ?? '') === '1') {
     echo "admin@gmail.com is ready — CHANGE THIS PASSWORD after signing in.\n";
 }
 
+// Finalize the deploy state only after a clean run: the pipeline left
+// public/version.txt on a "deploying full <sha>" marker, so if anything above
+// had failed the next deploy would re-send the whole release instead of
+// treating a half-finished upload as live.
+$ver = preg_replace('/[^0-9a-fA-F]/', '', (string) ($_GET['ver'] ?? ''));
+if ($ver !== '') {
+    @file_put_contents(__DIR__ . '/version.txt', $ver);
+    echo "\n== STAMPED version.txt = {$ver} ==\n";
+}
+
 echo "\n== DONE ==\n";
+
+/**
+ * Verify ?key= against APP_KEY read straight from the .env file.
+ *
+ * Phase 0 needs this before Laravel (and config()) is available, so it cannot
+ * use config('app.key'). The value matches: config('app.key') returns the raw
+ * APP_KEY string, and ?key= is its last 16 characters.
+ */
+function setup_verify_key(string $root): void
+{
+    $key = '';
+    $env = @file_get_contents($root . '/.env');
+    if ($env !== false && preg_match('/^APP_KEY=(.*)$/m', $env, $m)) {
+        $key = trim(trim($m[1]), "\"'");
+    }
+    $given = (string) ($_GET['key'] ?? '');
+    if ($key === '' || $given === '' || ! hash_equals(substr($key, -16), $given)) {
+        http_response_code(403);
+        exit("Forbidden — pass the last 16 characters of APP_KEY as ?key=\n");
+    }
+}
