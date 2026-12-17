@@ -40,21 +40,22 @@
             'reviewCount' => (string) $reviewCount,
         ] : null,
     ], fn ($v) => $v !== null && $v !== '' && $v !== []);
-@endphp
-<script type="application/ld+json">@json([
-    '@context' => 'https://schema.org',
-    '@graph' => [
-        $productSchema,
-        [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Bikes', 'item' => route('bikes.index')],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => $bike->name],
+    $bikeJsonLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            $productSchema,
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Bikes', 'item' => route('bikes.index')],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $bike->name],
+                ],
             ],
         ],
-    ],
-])</script>
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($bikeJsonLd, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!}</script>
 @endpush
 
 @section('content')

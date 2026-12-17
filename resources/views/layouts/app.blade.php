@@ -42,45 +42,48 @@
     <meta name="twitter:image" content="{{ $ogImage }}">
 
     <link rel="icon" href="{{ asset('favicon.ico') }}">
-    <script type="application/ld+json">@json([
-        '@context' => 'https://schema.org',
-        '@graph' => [
-            array_filter([
-                '@type' => 'AutoDealer',
-                '@id' => url('/').'#business',
-                'name' => $siteName,
-                'url' => url('/'),
-                'image' => $ogImage,
-                'logo' => asset('favicon.ico'),
-                'description' => setting('site_tagline', null),
-                'telephone' => setting('showroom_phone', setting('phone', null)),
-                'email' => setting('showroom_email', setting('email', null)),
-                'address' => ($addr = setting('showroom_address', setting('address', null))) ? [
-                    '@type' => 'PostalAddress',
-                    'streetAddress' => $addr,
-                    'addressCountry' => 'BD',
-                ] : null,
-                'sameAs' => array_values(array_filter([
-                    setting('facebook_url', null), setting('instagram_url', null),
-                    setting('twitter_url', null), setting('youtube_url', null),
-                ])),
-            ], fn ($v) => $v !== null && $v !== '' && $v !== []),
-            [
-                '@type' => 'WebSite',
-                '@id' => url('/').'#website',
-                'name' => $siteName,
-                'url' => url('/'),
-                'potentialAction' => [
-                    '@type' => 'SearchAction',
-                    'target' => [
-                        '@type' => 'EntryPoint',
-                        'urlTemplate' => url('/parts').'?q={search_term_string}',
+    @php
+        $orgSchema = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                array_filter([
+                    '@type' => 'AutoDealer',
+                    '@id' => url('/').'#business',
+                    'name' => $siteName,
+                    'url' => url('/'),
+                    'image' => $ogImage,
+                    'logo' => asset('favicon.ico'),
+                    'description' => setting('site_tagline', null),
+                    'telephone' => setting('showroom_phone', setting('phone', null)),
+                    'email' => setting('showroom_email', setting('email', null)),
+                    'address' => ($addr = setting('showroom_address', setting('address', null))) ? [
+                        '@type' => 'PostalAddress',
+                        'streetAddress' => $addr,
+                        'addressCountry' => 'BD',
+                    ] : null,
+                    'sameAs' => array_values(array_filter([
+                        setting('facebook_url', null), setting('instagram_url', null),
+                        setting('twitter_url', null), setting('youtube_url', null),
+                    ])),
+                ], fn ($v) => $v !== null && $v !== '' && $v !== []),
+                [
+                    '@type' => 'WebSite',
+                    '@id' => url('/').'#website',
+                    'name' => $siteName,
+                    'url' => url('/'),
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => [
+                            '@type' => 'EntryPoint',
+                            'urlTemplate' => url('/parts').'?q={search_term_string}',
+                        ],
+                        'query-input' => 'required name=search_term_string',
                     ],
-                    'query-input' => 'required name=search_term_string',
                 ],
             ],
-        ],
-    ])</script>
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($orgSchema, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!}</script>
     <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')

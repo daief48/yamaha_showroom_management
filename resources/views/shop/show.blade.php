@@ -36,22 +36,23 @@
             'reviewCount' => (string) $reviewCount,
         ] : null,
     ], fn ($v) => $v !== null && $v !== '' && $v !== []);
-@endphp
-<script type="application/ld+json">@json([
-    '@context' => 'https://schema.org',
-    '@graph' => [
-        $productSchema,
-        [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => array_values(array_filter([
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Spare parts', 'item' => route('parts.index')],
-                $product->category ? ['@type' => 'ListItem', 'position' => 3, 'name' => $product->category->name, 'item' => route('parts.index', ['category' => $product->category->slug])] : null,
-                ['@type' => 'ListItem', 'position' => $product->category ? 4 : 3, 'name' => $product->name],
-            ])),
+    $partJsonLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            $productSchema,
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => array_values(array_filter([
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Spare parts', 'item' => route('parts.index')],
+                    $product->category ? ['@type' => 'ListItem', 'position' => 3, 'name' => $product->category->name, 'item' => route('parts.index', ['category' => $product->category->slug])] : null,
+                    ['@type' => 'ListItem', 'position' => $product->category ? 4 : 3, 'name' => $product->name],
+                ])),
+            ],
         ],
-    ],
-])</script>
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($partJsonLd, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!}</script>
 @endpush
 
 @section('content')
