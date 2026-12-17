@@ -16,3 +16,7 @@
 # Dev-only directories that must never live on the server (harmless if absent).
 tests/
 docs/
+
+# robots.txt is now served dynamically by Laravel (SeoController) — delete the old
+# static file so it no longer shadows the /robots.txt route.
+public/robots.txt

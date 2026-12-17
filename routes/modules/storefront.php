@@ -1,8 +1,13 @@
 <?php
 // routes/modules/storefront.php — owned by a module agent.
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\SeoController;
 use App\Http\Controllers\Storefront\StaticPageController;
 use Illuminate\Support\Facades\Route;
+
+// Crawler endpoints (served by Laravel — no static files shadow these paths).
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [StaticPageController::class, 'about'])->name('about');

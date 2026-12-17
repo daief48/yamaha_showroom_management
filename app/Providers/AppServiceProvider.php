@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\SettingsService;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The site is served over HTTPS (via Cloudflare), but the origin receives plain
+        // HTTP, so generated URLs would otherwise be http:// — forcing the scheme keeps
+        // canonical tags, og:url and the sitemap on https in production.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Polymorphic aliases stored in *_type columns (existing FQCN values keep working).
         Relation::morphMap(['bike' => Bike::class, 'product' => Product::class]);
 

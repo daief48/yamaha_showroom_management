@@ -2,6 +2,7 @@
 @section('title', $bike->full_name)
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $bike->description), 155))
 @section('og_image', $bike->thumbnail_url)
+@section('og_type', 'product')
 @php
     $gallery = $bike->images->map(fn ($i) => ['src' => asset_url($i->path, 'bike'), 'alt' => $i->alt ?: $bike->name])->values();
     if ($gallery->isEmpty()) { $gallery = collect([['src' => $bike->thumbnail_url, 'alt' => $bike->name]]); }
@@ -12,6 +13,50 @@
         'Top speed' => $bike->top_speed, 'Mileage' => $bike->mileage, 'Weight' => $bike->weight, 'Transmission' => $bike->transmission, 'Fuel' => $bike->fuel_type,
     ]);
 @endphp
+
+@push('head')
+@php
+    $price = $bike->has_discount ? $bike->discount_price : $bike->price;
+    $productSchema = array_filter([
+        '@type' => 'Product',
+        'name' => $bike->full_name,
+        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $bike->description), 300),
+        'image' => $gallery->pluck('src')->values()->all(),
+        'sku' => $bike->sku,
+        'url' => url()->current(),
+        'category' => $bike->category?->name,
+        'brand' => $bike->brand?->name ? ['@type' => 'Brand', 'name' => $bike->brand->name] : null,
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => url()->current(),
+            'priceCurrency' => 'BDT',
+            'price' => number_format((float) $price, 2, '.', ''),
+            'availability' => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'itemCondition' => $bike->is_used ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition',
+        ],
+        'aggregateRating' => ($reviewCount > 0 && $avgRating > 0) ? [
+            '@type' => 'AggregateRating',
+            'ratingValue' => (string) $avgRating,
+            'reviewCount' => (string) $reviewCount,
+        ] : null,
+    ], fn ($v) => $v !== null && $v !== '' && $v !== []);
+@endphp
+<script type="application/ld+json">@json([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        $productSchema,
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Bikes', 'item' => route('bikes.index')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $bike->name],
+            ],
+        ],
+    ],
+])</script>
+@endpush
+
 @section('content')
 <section class="pb-10 pt-28">
     <div class="container-x">

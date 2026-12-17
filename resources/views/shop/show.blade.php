@@ -2,12 +2,58 @@
 @section('title', $product->name)
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 150))
 @section('og_image', $product->thumbnail_url)
+@section('og_type', 'product')
 @php
     $gallery = $product->images->map(fn ($i) => asset_url($i->path, 'product'))->values();
     if ($gallery->isEmpty()) { $gallery = collect([$product->thumbnail_url]); }
     $stock = (int) $product->stock;
     $maxQty = max(1, min($stock, 99));
 @endphp
+
+@push('head')
+@php
+    $price = $product->has_discount ? $product->discount_price : $product->price;
+    $productSchema = array_filter([
+        '@type' => 'Product',
+        'name' => $product->name,
+        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 300),
+        'image' => $gallery->values()->all(),
+        'sku' => $product->sku,
+        'url' => url()->current(),
+        'category' => $product->category?->name,
+        'brand' => $product->brand?->name ? ['@type' => 'Brand', 'name' => $product->brand->name] : null,
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => url()->current(),
+            'priceCurrency' => 'BDT',
+            'price' => number_format((float) $price, 2, '.', ''),
+            'availability' => $stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'itemCondition' => 'https://schema.org/NewCondition',
+        ],
+        'aggregateRating' => ($reviewCount > 0 && $avgRating > 0) ? [
+            '@type' => 'AggregateRating',
+            'ratingValue' => (string) $avgRating,
+            'reviewCount' => (string) $reviewCount,
+        ] : null,
+    ], fn ($v) => $v !== null && $v !== '' && $v !== []);
+@endphp
+<script type="application/ld+json">@json([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        $productSchema,
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => array_values(array_filter([
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Spare parts', 'item' => route('parts.index')],
+                $product->category ? ['@type' => 'ListItem', 'position' => 3, 'name' => $product->category->name, 'item' => route('parts.index', ['category' => $product->category->slug])] : null,
+                ['@type' => 'ListItem', 'position' => $product->category ? 4 : 3, 'name' => $product->name],
+            ])),
+        ],
+    ],
+])</script>
+@endpush
+
 @section('content')
 <div class="container-x py-10">
     <x-breadcrumb :items="array_filter(['Spare parts' => route('parts.index'), ($product->category?->name) => $product->category ? route('parts.index', ['category' => $product->category->slug]) : null, $product->name => null], fn ($v, $k) => $k !== '', ARRAY_FILTER_USE_BOTH)" />

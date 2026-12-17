@@ -1,7 +1,18 @@
 @php
     $siteName = setting('site_name', 'Apex Motors');
     $pageTitle = trim($__env->yieldContent('title'));
+    $fullTitle = $pageTitle ? $pageTitle.' — '.$siteName : $siteName.' — Premium Motorcycles';
     $metaDesc = trim($__env->yieldContent('meta_description')) ?: setting('site_tagline', 'Premium superbikes, genuine spare parts and expert service. Ride beyond limits with '.$siteName.'.');
+    $ogImage = trim($__env->yieldContent('og_image')) ?: asset('images/hero/hero-sunset-ride.jpg');
+    // Canonical URL defaults to the current path (query string dropped so filtered /
+    // sorted variants consolidate onto one URL); a page may override via @section('canonical').
+    $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
+    // Keep private / account areas out of search results. Public storefront pages stay
+    // indexable; a page may still override with @section('robots').
+    $robots = trim($__env->yieldContent('robots')) ?: (in_array(request()->segment(1), [
+        'admin', 'login', 'register', 'forgot-password', 'reset-password', 'dashboard',
+        'profile', 'addresses', 'garage', 'my', 'cart', 'checkout', 'wishlist', 'orders', 'payment',
+    ], true) ? 'noindex, nofollow' : 'index, follow');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -10,12 +21,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0a0a0b">
-    <title>{{ $pageTitle ? $pageTitle.' — '.$siteName : $siteName.' — Premium Motorcycles' }}</title>
+    <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ $metaDesc }}">
+    <meta name="robots" content="{{ $robots }}">
+    <link rel="canonical" href="{{ $canonical }}">
+
+    {{-- Open Graph --}}
+    <meta property="og:type" content="{{ trim($__env->yieldContent('og_type')) ?: 'website' }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
+    <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:title" content="{{ $pageTitle ?: $siteName }}">
     <meta property="og:description" content="{{ $metaDesc }}">
-    <meta property="og:image" content="{{ trim($__env->yieldContent('og_image')) ?: asset('images/hero/hero-sunset-ride.jpg') }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+
+    {{-- Twitter card --}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle ?: $siteName }}">
+    <meta name="twitter:description" content="{{ $metaDesc }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+
     <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <script type="application/ld+json">@json([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            array_filter([
+                '@type' => 'AutoDealer',
+                '@id' => url('/').'#business',
+                'name' => $siteName,
+                'url' => url('/'),
+                'image' => $ogImage,
+                'logo' => asset('favicon.ico'),
+                'description' => setting('site_tagline', null),
+                'telephone' => setting('showroom_phone', setting('phone', null)),
+                'email' => setting('showroom_email', setting('email', null)),
+                'address' => ($addr = setting('showroom_address', setting('address', null))) ? [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => $addr,
+                    'addressCountry' => 'BD',
+                ] : null,
+                'sameAs' => array_values(array_filter([
+                    setting('facebook_url', null), setting('instagram_url', null),
+                    setting('twitter_url', null), setting('youtube_url', null),
+                ])),
+            ], fn ($v) => $v !== null && $v !== '' && $v !== []),
+            [
+                '@type' => 'WebSite',
+                '@id' => url('/').'#website',
+                'name' => $siteName,
+                'url' => url('/'),
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => [
+                        '@type' => 'EntryPoint',
+                        'urlTemplate' => url('/parts').'?q={search_term_string}',
+                    ],
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ],
+        ],
+    ])</script>
     <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
