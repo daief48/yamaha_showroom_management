@@ -19,7 +19,6 @@
     $hours = setting('opening_hours', 'Sat – Thu · 10:00 AM – 8:00 PM');
 @endphp
 <footer class="relative mt-32 overflow-hidden border-t border-white/8 bg-ink-900">
-    <div class="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-display text-[22vw] font-bold uppercase leading-none tracking-tighter text-white/[0.025]" aria-hidden="true">{{ strtoupper(explode(' ', setting('site_name', 'Apex Motors'))[0]) }}</div>
     <div class="container-x relative py-20">
         <div class="grid gap-14 lg:grid-cols-12">
             <div class="lg:col-span-4">

@@ -15,7 +15,7 @@
     $logout = Route::has('logout') ? route('logout') : url('/logout');
 @endphp
 <header class="fixed inset-x-0 top-0 z-50 transition-all duration-500"
-        :class="scrolled ? 'bg-ink-950/75 backdrop-blur-xl border-b border-white/8 shadow-[0_10px_40px_-20px_rgba(0,0,0,.9)]' : 'bg-gradient-to-b from-black/60 to-transparent border-b border-transparent'"
+        :class="scrolled ? 'bg-ink-950/75 backdrop-blur-xl border-b border-white/8 shadow-[0_10px_40px_-20px_rgba(0,0,0,.9)]' : 'bg-transparent border-b border-transparent [text-shadow:0_1px_12px_rgba(0,0,0,.35)]'"
         @mouseleave="mega=null">
     <div class="container-x flex items-center justify-between transition-all duration-500" :class="scrolled ? 'h-16' : 'h-20'">
         <a href="{{ url('/') }}" class="text-white" aria-label="{{ setting('site_name', 'Apex Motors') }} home">@include('partials.logo')</a>
