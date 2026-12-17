@@ -1,0 +1,56 @@
+# =====================================================================
+# Apex Motors (Laravel) — ROOT .htaccess for cPanel shared hosting
+#
+# How it works:
+#   Upload the whole project AS IS into public_html/ — app/, bootstrap/,
+#   config/, vendor/, public/ ... nothing has to be restructured.
+#   This file forwards every request internally into public/, where
+#   Laravel's own public/.htaccess hands it to index.php.
+#
+# After the first upload:
+#   1. .env  -> APP_ENV=production, APP_DEBUG=false, APP_URL=https://neonauto.com.bd
+#   2. Make storage/ and bootstrap/cache/ writable (755, or 775 if needed)
+#   3. Run  php artisan storage:link  (cPanel Terminal), or let the deploy's
+#      public/setup.php do it, or the /storage fallback rule below serves
+#      uploaded files without a symlink.
+# =====================================================================
+
+# Directory listing + MultiViews off.
+# (If the host does not allow this override and you get a 500, delete this line.)
+Options -MultiViews -Indexes
+
+# ---- Block direct URL reads of sensitive root-level FILES ----
+<FilesMatch "^(\.env.*|\.htaccess|\.git.*|\.editorconfig|\.phpunit\.result\.cache|artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ---------------------------------------------------------------
+    # OPTIONAL: force HTTPS by uncommenting the two lines below.
+    # Leave OFF while the site sits behind Cloudflare (Cloudflare already
+    # serves HTTPS; an origin redirect can cause a loop with Flexible SSL).
+    # ---------------------------------------------------------------
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Already inside /public? let it through (prevents a rewrite loop).
+    RewriteCond %{REQUEST_URI} ^/public/ [OR]
+    RewriteCond %{REQUEST_URI} ^/public$
+    RewriteRule ^ - [L]
+
+    # Serve uploaded files even without a storage symlink.
+    RewriteCond %{REQUEST_URI} ^/storage/(.*)$
+    RewriteCond %{DOCUMENT_ROOT}/public/storage/%1 -f
+    RewriteRule ^storage/(.*)$ public/storage/$1 [L]
+
+    # Everything else is handled by Laravel's front controller in /public.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
