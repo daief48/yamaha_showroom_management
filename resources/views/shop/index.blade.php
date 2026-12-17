@@ -20,7 +20,8 @@
     <div class="grid gap-8 lg:grid-cols-[280px_1fr]">
         {{-- Filters --}}
         <aside class="lg:block" :class="filters ? 'fixed inset-0 z-[70] block overflow-y-auto bg-ink-950 p-6 lg:static lg:p-0' : 'hidden'" x-cloak>
-            <form method="GET" action="{{ route('parts.index') }}" class="space-y-6 lg:sticky lg:top-24">
+            {{-- desktop: the filter panel is its own scroll area (see data-own-scroll in app.js) --}}
+            <form method="GET" action="{{ route('parts.index') }}" data-own-scroll class="space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:p-1 lg:pr-3">
                 <div class="flex items-center justify-between lg:hidden"><h2 class="font-display text-xl font-bold">Filters</h2><button type="button" class="btn-ghost btn-sm" @click="filters=false">Close</button></div>
                 @if (request('sort'))<input type="hidden" name="sort" value="{{ request('sort') }}">@endif
                 <div>

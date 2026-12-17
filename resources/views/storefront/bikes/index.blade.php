@@ -16,7 +16,8 @@
             <div x-cloak x-show="drawer" x-transition.opacity class="fixed inset-0 z-40 bg-black/70 lg:hidden" @click="drawer=false"></div>
             <aside class="fixed inset-y-0 left-0 z-50 w-[85%] max-w-sm -translate-x-full overflow-y-auto bg-ink-900 p-6 transition duration-300 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:p-0"
                 :class="drawer && '!translate-x-0'" aria-label="Filters">
-                <form id="bike-filters" method="GET" action="{{ route('bikes.index') }}" @submit.prevent="submit($event)" @change="debounced()" class="space-y-6 lg:sticky lg:top-28">
+                {{-- desktop: the filter panel is its own scroll area (see data-own-scroll in app.js) --}}
+                <form id="bike-filters" method="GET" action="{{ route('bikes.index') }}" @submit.prevent="submit($event)" @change="debounced()" data-own-scroll class="space-y-6 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:p-1 lg:pr-3">
                     <div class="flex items-center justify-between lg:hidden">
                         <h2 class="font-display text-lg font-bold">Filters</h2>
                         <button type="button" @click="drawer=false" class="flex h-9 w-9 items-center justify-center rounded-full bg-white/5" aria-label="Close filters"><i data-lucide="x" class="h-4 w-4"></i></button>

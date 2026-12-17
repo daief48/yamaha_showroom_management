@@ -7,7 +7,9 @@
     $email = setting('showroom_email', setting('email', 'hello@apexmotors.test'));
     $address = setting('showroom_address', setting('address', '123 Speedway Avenue, Tejgaon, Dhaka 1208'));
     $hours = setting('opening_hours', 'Sat – Thu · 10:00 AM – 8:00 PM');
-    $map = setting('map_embed_url');
+    // A configured embed URL wins; otherwise show a live Google Map of the showroom
+    // address (the keyless maps.google.com embed — no API key needed).
+    $map = setting('map_embed_url') ?: 'https://maps.google.com/maps?q='.urlencode($address).'&z=15&output=embed';
 @endphp
 @include('partials.page-hero', ['crumb' => 'Contact', 'eyebrow' => 'Get in touch', 'title' => 'Let\'s talk <span class="text-outline">bikes</span>', 'text' => 'Questions about a bike, an order or a service slot? Drop us a line — we usually reply within a few hours.', 'image' => 'images/hero/hero-sunset-ride.jpg'])
 
@@ -21,11 +23,7 @@
                 </div>
             @endforeach
             <div class="overflow-hidden rounded-card border border-white/10">
-                @if ($map)
-                    <iframe src="{{ $map }}" title="Showroom location" class="h-64 w-full border-0 grayscale invert-[.9] contrast-[.9]" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                @else
-                    <div class="relative flex h-64 items-center justify-center bg-ink-900 bg-grid"><div class="text-center"><i data-lucide="map-pinned" class="mx-auto h-8 w-8 text-brand-500"></i><p class="mt-3 px-6 text-sm text-muted">{{ $address }}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ urlencode($address) }}" class="mt-4 inline-block text-xs font-semibold uppercase tracking-widest text-brand-400 hover:underline">Open in Maps</a></div></div>
-                @endif
+                <iframe src="{{ $map }}" title="Showroom location — {{ $address }}" class="h-72 w-full border-0 grayscale invert-[.9] contrast-[.9]" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             </div>
         </div>
 

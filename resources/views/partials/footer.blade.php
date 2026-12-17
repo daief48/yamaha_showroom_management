@@ -18,7 +18,7 @@
     $address = setting('showroom_address', setting('address', '123 Speedway Avenue, Tejgaon, Dhaka 1208'));
     $hours = setting('opening_hours', 'Sat – Thu · 10:00 AM – 8:00 PM');
 @endphp
-<footer class="relative mt-32 overflow-hidden border-t border-white/8 bg-ink-900">
+<footer class="relative mt-12 overflow-hidden border-t border-white/8 bg-ink-900">
     <div class="container-x relative py-20">
         <div class="grid gap-14 lg:grid-cols-12">
             <div class="lg:col-span-4">

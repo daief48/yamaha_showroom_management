@@ -29,6 +29,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try { initAnimations(); } catch (e) { console.error(e); document.documentElement.classList.add('no-motion'); }
 
+    // [data-own-scroll] panels (the bikes/parts filter sidebars) scroll on their own on
+    // desktop: the wheel over a panel scrolls only the panel — never the page behind it,
+    // not even at the panel's ends or when it has nothing to scroll. (overscroll-behavior:
+    // contain alone stops chaining only while the panel actually overflows.) An inner
+    // scrollable list still gets the wheel first; Ctrl+wheel (zoom) is left alone.
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const canScroll = (n, up) => n.scrollHeight > n.clientHeight + 1
+        && /(auto|scroll)/.test(getComputedStyle(n).overflowY)
+        && (up ? n.scrollTop > 0 : Math.ceil(n.scrollTop + n.clientHeight) < n.scrollHeight);
+    document.querySelectorAll('[data-own-scroll]').forEach((panel) => {
+        panel.addEventListener('wheel', (e) => {
+            if (!desktop.matches || e.ctrlKey || !e.deltaY) return;
+            const up = e.deltaY < 0;
+            for (let n = e.target; n && n !== panel; n = n.parentElement) if (canScroll(n, up)) return;
+            if (!canScroll(panel, up)) e.preventDefault();
+        }, { passive: false });
+    });
+
     // flash messages -> toasts: <div data-flash data-type="success" data-message="..."></div>
     document.querySelectorAll('[data-flash]').forEach((el, i) => setTimeout(() => window.toast(el.dataset.type, el.dataset.message), 400 + i * 250));
 

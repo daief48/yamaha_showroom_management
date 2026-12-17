@@ -97,8 +97,14 @@ function initParallax() {
     if (touch) return;
     qa('[data-parallax]').forEach((el) => {
         const speed = parseFloat(el.dataset.parallax) || 0.2;
-        gsap.to(el, {
-            yPercent: speed * 100, ease: 'none',
+        // Travel from -speed up to 0, never from 0 down to +speed. Parallax layers are
+        // top-aligned with their extra height BELOW (e.g. h-[115%]), so any downward
+        // shift bares a strip of page background at the top of the section — and the
+        // hero, already on screen at load, starts this tween half-way through, which
+        // left a ~60px black band under the navbar. Starting above and settling into
+        // place keeps both edges covered for the whole scroll.
+        gsap.fromTo(el, { yPercent: -speed * 100 }, {
+            yPercent: 0, ease: 'none',
             scrollTrigger: { trigger: el.closest('section') || el, start: 'top bottom', end: 'bottom top', scrub: true },
         });
     });
