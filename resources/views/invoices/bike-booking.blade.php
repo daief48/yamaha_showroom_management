@@ -89,9 +89,16 @@
 <body>
 
 {{-- ===================== Masthead ===================== --}}
+@php
+    $logoFile = public_path('images/logo.png');
+    $logoDataUri = is_file($logoFile) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoFile)) : null;
+@endphp
 <table class="mast">
     <tr>
         <td style="width:58%">
+            @if ($logoDataUri)
+                <img src="{{ $logoDataUri }}" alt="{{ $company['name'] }}" style="height:52px; width:auto; margin-bottom:6px;">
+            @endif
             <div class="brand">{{ strtoupper($company['name']) }}</div>
             @if (!empty($company['tagline']))
                 <div class="brand-sub">{{ $company['tagline'] }}@if(!empty($company['established'])) · Est. {{ $company['established'] }}@endif</div>

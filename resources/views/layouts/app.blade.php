@@ -41,7 +41,8 @@
     <meta name="twitter:description" content="{{ $metaDesc }}">
     <meta name="twitter:image" content="{{ $ogImage }}">
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" href="{{ setting('site_favicon') ? asset_url(setting('site_favicon')) : asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-icon.png') }}">
     @php
         $orgSchema = [
             '@context' => 'https://schema.org',
@@ -52,7 +53,7 @@
                     'name' => $siteName,
                     'url' => url('/'),
                     'image' => $ogImage,
-                    'logo' => asset('favicon.ico'),
+                    'logo' => setting('site_logo') ? asset_url(setting('site_logo')) : asset('images/logo.png'),
                     'description' => setting('site_tagline', null),
                     'telephone' => setting('showroom_phone', setting('phone', null)),
                     'email' => setting('showroom_email', setting('email', null)),

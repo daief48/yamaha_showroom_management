@@ -8,7 +8,8 @@
     <meta name="theme-color" content="#0a0a0b">
     <title>{{ trim($__env->yieldContent('title')) ?: 'Welcome' }} — {{ $siteName }}</title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" href="{{ setting('site_favicon') ? asset_url(setting('site_favicon')) : asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-icon.png') }}">
     <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')

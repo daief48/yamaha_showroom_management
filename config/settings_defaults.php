@@ -9,8 +9,8 @@ return [
         'site_name' => ['label' => 'Site name', 'type' => 'text', 'default' => 'Apex Motors', 'rules' => 'required|string|max:100'],
         'site_tagline' => ['label' => 'Tagline', 'type' => 'text', 'default' => 'Ride the extraordinary', 'rules' => 'nullable|string|max:160'],
         'established_year' => ['label' => 'Established year', 'type' => 'number', 'default' => '2008', 'rules' => 'nullable|integer|min:1900|max:2100'],
-        'site_logo' => ['label' => 'Logo', 'type' => 'image', 'default' => null],
-        'site_favicon' => ['label' => 'Favicon', 'type' => 'image', 'default' => null],
+        'site_logo' => ['label' => 'Logo', 'type' => 'image', 'default' => 'images/logo.png'],
+        'site_favicon' => ['label' => 'Favicon', 'type' => 'image', 'default' => 'images/logo-icon.png'],
     ]],
     'contact' => ['label' => 'Contact', 'icon' => 'map-pin', 'fields' => [
         'showroom_address' => ['label' => 'Showroom address', 'type' => 'textarea', 'default' => 'House 12, Road 5, Banani, Dhaka 1213', 'rules' => 'nullable|string|max:500'],

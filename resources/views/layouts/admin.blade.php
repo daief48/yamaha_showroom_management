@@ -12,7 +12,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex,nofollow">
     <title>{{ $pageTitle }} · Admin — {{ $siteName }}</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" href="{{ setting('site_favicon') ? asset_url(setting('site_favicon')) : asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-icon.png') }}">
     <script>document.documentElement.classList.add('js')</script>
     <script>
         // Admin theme (light default) — set before paint to avoid a flash, persisted in localStorage.
@@ -40,7 +41,7 @@
            :class="[sidebar && '!translate-x-0', collapsed ? 'lg:w-[84px]' : 'lg:w-72']">
         <div class="flex h-16 shrink-0 items-center justify-between border-b border-white/8 px-5">
             <a href="{{ url('/admin') }}" class="text-white" :class="collapsed && 'lg:hidden'">@include('partials.logo')</a>
-            <a href="{{ url('/admin') }}" class="hidden text-white" :class="collapsed && 'lg:!block'"><svg viewBox="0 0 40 40" class="h-8 w-8" fill="none"><path d="M3 33 17 5h6l14 28h-8.2L20 14.6 11.4 33H3Z" fill="#e10600"/><path d="M14 27h14l-3 6H11l3-6Z" fill="#fff"/></svg></a>
+            <a href="{{ url('/admin') }}" class="hidden text-white" :class="collapsed && 'lg:!block'"><img src="{{ asset('images/logo-icon.png') }}" alt="{{ $siteName }}" class="h-9 w-9 object-contain"></a>
             <button type="button" class="text-muted lg:hidden" @click="sidebar=false" aria-label="Close sidebar"><i data-lucide="x" class="h-5 w-5"></i></button>
         </div>
         @include('partials.admin-sidebar')
