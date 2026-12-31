@@ -202,6 +202,27 @@ if (($_GET['diag'] ?? '') === '1') {
     }
 }
 
+// Quick error log dump: &errors=1 writes the last 8 KB of laravel.log to a temporary
+// public file and shows its URL. Auto-deletes on the next deploy (setup.php clear caches).
+if (($_GET['errors'] ?? '') === '1') {
+    $logFile = $root . '/storage/logs/laravel.log';
+    $dump = "No log file found.\n";
+    if (is_file($logFile)) {
+        $fh = fopen($logFile, 'r');
+        if ($fh) {
+            fseek($fh, max(0, filesize($logFile) - 8192));
+            $dump = fread($fh, 8192);
+            fclose($fh);
+        }
+    }
+    $token = bin2hex(random_bytes(8));
+    $dumpPath = __DIR__ . "/error-dump-{$token}.txt";
+    file_put_contents($dumpPath, $dump);
+    $url = rtrim(config('app.url'), '/') . "/error-dump-{$token}.txt";
+    echo "\n== ERROR DUMP written ==\n{$url}\n";
+    echo "(Delete after reading — contains server details.)\n";
+}
+
 echo "\n== DONE ==\n";
 
 /**

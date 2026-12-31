@@ -35,41 +35,53 @@ class SettingController extends Controller
 
     public function update(SettingsRequest $request)
     {
-        $changed = [];
-        DB::transaction(function () use ($request, &$changed) {
-            foreach (config('settings_defaults') as $groupKey => $group) {
-                foreach ($group['fields'] as $key => $f) {
-                    switch ($f['type']) {
-                        case 'secret':
-                            if ($request->filled($key)) {
-                                $this->settings->setSecret($key, $request->input($key), $groupKey);
-                                $changed[] = $key;
-                            }
-                            break;
-                        case 'image':
-                            if ($request->hasFile($key)) {
-                                $this->settings->set($key, $this->images->store($request->file($key), 'uploads/site', $this->settings->get($key), $key), $groupKey);
-                                $changed[] = $key;
-                            }
-                            break;
-                        case 'bool':
-                            $this->settings->set($key, $request->boolean($key) ? '1' : '0', $groupKey);
-                            break;
-                        case 'days':
-                            $this->settings->set($key, implode(',', $request->input($key, [])), $groupKey);
-                            break;
-                        default:
-                            $new = (string) $request->input($key, '');
-                            if ((string) $this->settings->get($key) !== $new) {
-                                $changed[] = $key;
-                            }
-                            $this->settings->set($key, $new, $groupKey);
+        try {
+            $changed = [];
+            DB::transaction(function () use ($request, &$changed) {
+                foreach (config('settings_defaults') as $groupKey => $group) {
+                    foreach ($group['fields'] as $key => $f) {
+                        switch ($f['type']) {
+                            case 'secret':
+                                if ($request->filled($key)) {
+                                    $this->settings->setSecret($key, $request->input($key), $groupKey);
+                                    $changed[] = $key;
+                                }
+                                break;
+                            case 'image':
+                                if ($request->hasFile($key)) {
+                                    $this->settings->set($key, $this->images->store($request->file($key), 'uploads/site', $this->settings->get($key), $key), $groupKey);
+                                    $changed[] = $key;
+                                }
+                                break;
+                            case 'bool':
+                                $this->settings->set($key, $request->boolean($key) ? '1' : '0', $groupKey);
+                                break;
+                            case 'days':
+                                $this->settings->set($key, implode(',', $request->input($key, [])), $groupKey);
+                                break;
+                            default:
+                                $new = (string) $request->input($key, '');
+                                if ((string) $this->settings->get($key) !== $new) {
+                                    $changed[] = $key;
+                                }
+                                $this->settings->set($key, $new, $groupKey);
+                        }
                     }
                 }
-            }
-        });
-        AuditLogger::log('settings.updated', null, ['keys' => $changed]);
+            });
+            AuditLogger::log('settings.updated', null, ['keys' => $changed]);
 
-        return redirect()->route('admin.settings.index', ['tab' => $request->input('tab')])->with('success', 'Settings saved.');
+            return redirect()->route('admin.settings.index', ['tab' => $request->input('tab')])->with('success', 'Settings saved.');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Settings update failed', [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile().':'.$e->getLine(),
+                'trace' => array_slice(array_map(fn ($f) => ($f['file'] ?? '?').':'.($f['line'] ?? '?').' '.($f['class'] ?? '').($f['type'] ?? '').($f['function'] ?? ''), $e->getTrace()), 0, 10),
+                'has_files' => $request->allFiles() ? array_keys($request->allFiles()) : [],
+            ]);
+
+            return redirect()->route('admin.settings.index', ['tab' => $request->input('tab')])
+                ->with('error', 'Settings save failed: '.$e->getMessage());
+        }
     }
 }
