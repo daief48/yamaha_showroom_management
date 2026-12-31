@@ -146,6 +146,62 @@ if ($ver !== '') {
     echo "\n== STAMPED version.txt = {$ver} ==\n";
 }
 
+// Diagnostics: &diag=1 simulates the settings page load to surface any error.
+if (($_GET['diag'] ?? '') === '1') {
+    echo "\n== DIAGNOSTICS ==\n";
+    // 1. Check storage writable
+    $ps = $root . '/storage/app/public';
+    echo 'storage/app/public writable: ' . (is_writable($ps) ? 'YES' : 'NO') . "\n";
+    echo 'uploads/site exists: ' . (is_dir($ps . '/uploads/site') ? 'YES' : 'NO') . "\n";
+    echo 'uploads/site writable: ' . (is_writable($ps . '/uploads/site') ? 'YES' : 'NO') . "\n";
+
+    // 2. Try rendering the settings page (the same code SettingController::index() runs)
+    try {
+        $groups = config('settings_defaults');
+        $svc = app(\App\Services\SettingsService::class);
+        $values = [];
+        $hasSecret = [];
+        foreach ($groups as $g) {
+            foreach ($g['fields'] as $key => $f) {
+                $raw = $svc->get($key);
+                if ($f['type'] === 'secret') {
+                    $hasSecret[$key] = filled($raw);
+                    $values[$key] = '';
+                } else {
+                    $values[$key] = $raw;
+                }
+            }
+        }
+        echo "settings data OK — " . count($values) . " keys\n";
+        // Try rendering the view
+        $html = view('admin.settings.index', compact('groups', 'values', 'hasSecret'))->render();
+        echo "view render OK — " . strlen($html) . " bytes\n";
+    } catch (\Throwable $e) {
+        echo "SETTINGS ERROR: " . get_class($e) . "\n";
+        echo $e->getMessage() . "\n";
+        echo $e->getFile() . ':' . $e->getLine() . "\n";
+        // Show first 5 stack frames
+        foreach (array_slice($e->getTrace(), 0, 5) as $i => $f) {
+            echo "  #$i " . ($f['file'] ?? '?') . ':' . ($f['line'] ?? '?') . ' ' . ($f['class'] ?? '') . ($f['type'] ?? '') . ($f['function'] ?? '') . "\n";
+        }
+    }
+
+    // 3. Check the most recent log entry
+    $logFile = $root . '/storage/logs/laravel.log';
+    if (is_file($logFile)) {
+        $tail = '';
+        $fh = fopen($logFile, 'r');
+        if ($fh) {
+            fseek($fh, max(0, filesize($logFile) - 4000));
+            $tail = fread($fh, 4000);
+            fclose($fh);
+        }
+        echo "\n== LAST LOG (tail 4 KB) ==\n" . $tail . "\n";
+    } else {
+        echo "no laravel.log found\n";
+    }
+}
+
 echo "\n== DONE ==\n";
 
 /**
