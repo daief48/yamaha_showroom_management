@@ -34,7 +34,7 @@
         <div class="admin-card flex flex-wrap items-center gap-3 p-4">
             <span class="text-sm text-muted">With selected:</span>
             <button name="action" value="ship" class="btn-primary btn-sm"><i data-lucide="truck" class="h-4 w-4"></i>Assign tracking &amp; mark shipped</button>
-            <button name="action" value="deliver" class="btn-ghost btn-sm" onclick="return confirm('Mark selected shipped orders as delivered?')"><i data-lucide="package-check" class="h-4 w-4"></i>Mark delivered</button>
+            <button name="action" value="deliver" class="btn-ghost btn-sm" data-confirm="Mark selected shipped orders as delivered?"><i data-lucide="package-check" class="h-4 w-4"></i>Mark delivered</button>
         </div>
     </form>
 

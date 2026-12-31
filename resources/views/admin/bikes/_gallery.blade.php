@@ -30,7 +30,7 @@
                             <span class="flex items-center">
                                 <button type="button" class="rounded p-1 text-muted hover:text-white" @click="move(i,-1)" aria-label="Move left"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
                                 <button type="button" class="rounded p-1 text-muted hover:text-white" @click="move(i,1)" aria-label="Move right"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
-                                <button type="submit" :form="'del-img-' + img.id" class="rounded p-1 text-muted hover:text-red-400" aria-label="Delete image" onclick="return confirm('Delete this image?')"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                                <button type="submit" :form="'del-img-' + img.id" class="rounded p-1 text-muted hover:text-red-400" aria-label="Delete image" data-confirm="Delete this image?"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
                             </span>
                         </div>
                     </div>

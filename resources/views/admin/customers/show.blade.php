@@ -6,7 +6,7 @@
         <x-status-badge :status="$customer->is_active ? 'active' : 'inactive'" />
         <a href="{{ route('admin.customers.edit', $customer) }}" class="btn-ghost btn-sm">Edit</a>
         @if ($customer->id !== auth()->id())
-            <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" onsubmit="return confirm('{{ $customer->is_active ? 'Deactivate this customer? They will not be able to log in.' : 'Reactivate this customer?' }}')">@csrf
+            <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" data-confirm="{{ $customer->is_active ? 'Deactivate this customer? They will not be able to log in.' : 'Reactivate this customer?' }}">@csrf
                 <button class="btn-dark btn-sm {{ $customer->is_active ? '!text-red-400' : '' }}">{{ $customer->is_active ? 'Deactivate' : 'Activate' }}</button></form>
         @endif
         <a href="{{ route('admin.customers.index') }}" class="btn-dark btn-sm">Back</a>

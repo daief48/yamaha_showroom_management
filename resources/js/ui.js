@@ -1,4 +1,70 @@
 /* Alpine stores/components shared by every layout. */
+import Swal from 'sweetalert2';
+import 'sweetalert2/dist/sweetalert2.min.css';
+
+// Dark on the storefront/auth (always), and on the admin when its theme is dark.
+const swalIsDark = () => {
+    const t = document.documentElement.getAttribute('data-admin-theme');
+    return t ? t === 'dark' : true;
+};
+const swalTheme = () => (swalIsDark()
+    ? { background: '#17171c', color: '#e5e7eb' }
+    : { background: '#ffffff', color: '#1f2937' });
+
+// ---- Toasts (SweetAlert2): window.toast('success'|'error'|'info'|'warning', message, timeoutMs?) ----
+const SwalToast = Swal.mixin({
+    toast: true,
+    position: 'top-end',
+    showConfirmButton: false,
+    timerProgressBar: true,
+    showCloseButton: true,
+    didOpen: (el) => {
+        el.addEventListener('mouseenter', Swal.stopTimer);
+        el.addEventListener('mouseleave', Swal.resumeTimer);
+    },
+});
+window.toast = (type, message, timeout = 4000) => {
+    if (message === undefined) { message = type; type = 'info'; }
+    const icon = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
+    return SwalToast.fire({ icon, title: message, timer: timeout, ...swalTheme() });
+};
+
+// ---- Confirm dialogs (SweetAlert2): put data-confirm="message" on a <form> or a submit button ----
+// Optional data-* on the same element: data-confirm-title, data-confirm-yes, data-confirm-icon.
+window.confirmAction = (opts = {}) => Swal.fire({
+    icon: 'warning',
+    showCancelButton: true,
+    reverseButtons: true,
+    focusCancel: true,
+    confirmButtonColor: '#e11d2a',
+    cancelButtonColor: swalIsDark() ? '#3f3f46' : '#d4d4d8',
+    confirmButtonText: 'Yes, continue',
+    cancelButtonText: 'Cancel',
+    ...swalTheme(),
+    ...opts,
+});
+const swalAsk = (el) => window.confirmAction({
+    title: el.dataset.confirmTitle || 'Are you sure?',
+    text: el.dataset.confirm || undefined,
+    icon: el.dataset.confirmIcon || 'warning',
+    confirmButtonText: el.dataset.confirmYes || 'Yes, continue',
+});
+// Forms carrying data-confirm (replaces onsubmit="return confirm(...)").
+document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm') || form.dataset.confirmed) return;
+    e.preventDefault();
+    swalAsk(form).then((r) => { if (r.isConfirmed) { form.dataset.confirmed = '1'; form.requestSubmit(); } });
+}, true);
+// Buttons/links carrying data-confirm (named submit buttons, cross-form submits).
+document.addEventListener('click', (e) => {
+    const el = e.target.closest('button[data-confirm], a[data-confirm]');
+    if (!el || el.dataset.confirmed) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    swalAsk(el).then((r) => { if (r.isConfirmed) { el.dataset.confirmed = '1'; el.click(); delete el.dataset.confirmed; } });
+}, true);
+
 export function registerUi(Alpine) {
     // ---- Toasts: window.toast('success'|'error'|'info'|'warning', message, timeoutMs?) ----
     Alpine.store('toasts', {
@@ -13,10 +79,8 @@ export function registerUi(Alpine) {
         },
         dismiss(id) { this.items = this.items.filter((t) => t.id !== id); },
     });
-    window.toast = (type, message, timeout) => {
-        if (message === undefined) { message = type; type = 'info'; }
-        return Alpine.store('toasts').push(type, message, timeout);
-    };
+    // window.toast now lives at module scope (SweetAlert2). The 'toasts' store above is kept
+    // only so the legacy <x-toast /> container renders without error; it is otherwise unused.
 
     // ---- Cart store + drawer data ----
     Alpine.store('cart', {

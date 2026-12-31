@@ -28,8 +28,30 @@ class ImageUploader
             throw ValidationException::withMessages([$field => 'The image must be a JPG, PNG, WEBP or GIF file up to 4 MB.']);
         }
 
-        $name = Str::random(40).'.'.($file->guessExtension() === 'jpeg' ? 'jpg' : $file->guessExtension());
-        $path = $file->storeAs(trim($dir, '/'), $name, 'public');
+        $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'png');
+        $name = Str::random(40).'.'.($ext === 'jpeg' ? 'jpg' : $ext);
+        $dir = trim($dir, '/');
+
+        // On some hosts (e.g. shared cPanel) a non-writable storage/app/public tree makes
+        // PHP emit a warning that Laravel promotes to an ErrorException — a raw 500. Create
+        // the target directory up front and catch any failure so the user gets a clear
+        // message instead. ($file->storeAs can return false; the disk has throw => false.)
+        $path = false;
+        try {
+            $disk = Storage::disk('public');
+            if (! $disk->exists($dir)) {
+                $disk->makeDirectory($dir);
+            }
+            $path = $file->storeAs($dir, $name, 'public');
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        if (! $path) {
+            throw ValidationException::withMessages([
+                $field => 'Could not save the image — the server’s uploads folder is not writable. Set storage/app/public to 0775 (or run storage:link) and try again.',
+            ]);
+        }
 
         if ($replace) {
             $this->delete($replace);

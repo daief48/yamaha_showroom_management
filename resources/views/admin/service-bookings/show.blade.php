@@ -65,7 +65,7 @@
         @if ($canCancel)
             <div class="admin-card p-5"><form method="POST" action="{{ route('admin.service-bookings.cancel', $booking) }}" class="space-y-2">@csrf
                 <input type="text" name="note" class="field" placeholder="Cancellation reason (optional)">
-                <button class="btn-dark btn-sm btn-block !text-red-400" onclick="return confirm('Cancel this booking?')">Cancel booking</button></form></div>
+                <button class="btn-dark btn-sm btn-block !text-red-400" data-confirm="Cancel this booking?">Cancel booking</button></form></div>
         @endif
     </div>
 </div>

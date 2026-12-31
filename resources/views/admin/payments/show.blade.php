@@ -24,7 +24,7 @@
                 <form method="POST" action="{{ route('admin.payments.verify', $payment) }}">@csrf<button class="btn-primary btn-sm"><i data-lucide="shield-check" class="h-4 w-4"></i>Re-verify with gateway</button></form>
             @endif
             @if ($payment->method?->value === 'cod' && $payment->status->value !== 'paid' && $payment->order && in_array($payment->order->status->value, ['shipped', 'delivered']))
-                <form method="POST" action="{{ route('admin.payments.mark-cod', $payment) }}" onsubmit="return confirm('Confirm that the cash has been collected?')">@csrf<button class="btn-primary btn-sm"><i data-lucide="banknote" class="h-4 w-4"></i>Mark cash received</button></form>
+                <form method="POST" action="{{ route('admin.payments.mark-cod', $payment) }}" data-confirm="Confirm that the cash has been collected?">@csrf<button class="btn-primary btn-sm"><i data-lucide="banknote" class="h-4 w-4"></i>Mark cash received</button></form>
             @endif
         </div>
     </div>

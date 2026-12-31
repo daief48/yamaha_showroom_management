@@ -17,7 +17,7 @@
             <td><x-status-badge :status="$r->status === 'completed' ? 'paid' : $r->status" :label="ucfirst($r->status)" /></td>
             <td class="text-muted">{{ $r->processor?->name ?? '-' }}</td>
             <td class="whitespace-nowrap text-muted">{{ ($r->refunded_at ?? $r->created_at)->format('d M Y, H:i') }}</td>
-            <td class="text-right">@if ($r->status === 'pending')<form method="POST" action="{{ route('admin.payments.refunds.process', $r) }}" onsubmit="return confirm('Mark this refund as paid out?')">@csrf<button class="btn-primary btn-sm">Process</button></form>@endif</td>
+            <td class="text-right">@if ($r->status === 'pending')<form method="POST" action="{{ route('admin.payments.refunds.process', $r) }}" data-confirm="Mark this refund as paid out?">@csrf<button class="btn-primary btn-sm">Process</button></form>@endif</td>
         </tr>
     @endforeach
     <x-slot:footer>{{ $refunds->links() }}</x-slot:footer>

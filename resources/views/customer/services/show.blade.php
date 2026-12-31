@@ -25,7 +25,7 @@
         @if ($booking->notes)<p class="mt-5 rounded-xl bg-white/5 p-4 text-sm"><span class="text-xs text-muted">Your notes</span><br>{{ $booking->notes }}</p>@endif
         @if ($booking->progress_notes)<p class="mt-3 rounded-xl bg-brand-500/10 p-4 text-sm"><span class="text-xs text-muted">Workshop note</span><br>{{ $booking->progress_notes }}</p>@endif
         @if ($canCancel)
-            <form method="POST" action="{{ route('customer.services.cancel', $booking) }}" class="mt-5" onsubmit="return confirm('Cancel this appointment?')">@csrf @method('PATCH')<button class="btn-ghost btn-sm text-red-400">Cancel appointment</button></form>
+            <form method="POST" action="{{ route('customer.services.cancel', $booking) }}" class="mt-5" data-confirm="Cancel this appointment?">@csrf @method('PATCH')<button class="btn-ghost btn-sm text-red-400">Cancel appointment</button></form>
         @endif
     </div>
 

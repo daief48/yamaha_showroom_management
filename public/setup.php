@@ -94,6 +94,24 @@ echo "\n== STORAGE LINK ==\n";
 Illuminate\Support\Facades\Artisan::call('storage:link');
 echo Illuminate\Support\Facades\Artisan::output();
 
+// Make sure the uploads tree exists and is writable. On shared cPanel hosting a
+// missing or non-writable storage/app/public/uploads is what makes an image upload
+// (logo, banners, bikes, products…) return a 500 — PHP warns on the failed mkdir and
+// Laravel promotes that warning to an ErrorException.
+echo "\n== UPLOAD DIRS ==\n";
+$publicStorage = $root . '/storage/app/public';
+@chmod($publicStorage, 0775);
+foreach (['uploads', 'uploads/site', 'uploads/banners', 'uploads/bikes', 'uploads/products',
+    'uploads/brands', 'uploads/categories', 'uploads/videos', 'uploads/services',
+    'uploads/avatars', 'uploads/garage'] as $d) {
+    $full = $publicStorage . '/' . $d;
+    if (! is_dir($full)) {
+        @mkdir($full, 0775, true);
+    }
+    @chmod($full, 0775);
+    echo (is_dir($full) && is_writable($full) ? 'ok    ' : 'FAIL  ') . $d . "\n";
+}
+
 // Production seeders (roles, settings, catalogue). Fresh install only — never
 // re-seeds a site that already has user accounts.
 if (($_GET['seed'] ?? '') === '1') {

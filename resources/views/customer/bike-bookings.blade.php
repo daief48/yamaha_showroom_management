@@ -17,7 +17,7 @@
                     <a href="{{ route('customer.bike-bookings.invoice', $b) }}" class="btn-ghost btn-sm">Invoice</a>
                     @if ($b->bike)<a href="{{ url('/bikes/'.$b->bike->slug) }}" class="btn-ghost btn-sm">View bike</a>@endif
                     @if ($b->status === \App\Enums\BookingStatus::Pending)
-                        <form method="POST" action="{{ route('customer.bike-bookings.cancel', $b) }}" onsubmit="return confirm('Cancel this booking?')">@csrf @method('PATCH')<button class="btn-ghost btn-sm text-red-400">Cancel</button></form>
+                        <form method="POST" action="{{ route('customer.bike-bookings.cancel', $b) }}" data-confirm="Cancel this booking?">@csrf @method('PATCH')<button class="btn-ghost btn-sm text-red-400">Cancel</button></form>
                     @endif
                 </div>
             </div>

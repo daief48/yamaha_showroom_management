@@ -101,7 +101,7 @@
                 @csrf
                 <input type="number" step="0.01" min="0.01" max="{{ $refundable }}" name="amount" value="{{ old('amount', $refundable) }}" class="field" required aria-label="Amount">
                 <input type="text" name="reason" value="{{ old('reason') }}" placeholder="Reason" class="field" required maxlength="255">
-                <button class="btn-dark btn-sm btn-block !text-red-400" onclick="return confirm('Record this refund?')">Process refund</button>
+                <button class="btn-dark btn-sm btn-block !text-red-400" data-confirm="Record this refund?">Process refund</button>
             </form>
         </div>
         @endif
