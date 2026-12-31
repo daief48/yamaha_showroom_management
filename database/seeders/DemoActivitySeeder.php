@@ -20,7 +20,6 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\Role;
 use App\Models\Service;
-use App\Models\TestRideBooking;
 use App\Models\User;
 use App\Models\Wishlist;
 use App\Services\AuditLogger;
@@ -111,7 +110,6 @@ class DemoActivitySeeder extends Seeder
         }
 
         // ---- other activity ----
-        $this->testRides($customers, $demo);
         $this->bikeBookings($customers, $demo, $manager);
         $this->bikeReviews($customers, $demo);
         $this->wishlists($customers, $demo);
@@ -493,28 +491,6 @@ class DemoActivitySeeder extends Seeder
     }
 
     // ------------------------------------------------------- OTHER ACTIVITY
-
-    private function testRides($customers, User $demo): void
-    {
-        $bikes = Bike::active()->where('condition', 'new')->orderBy('id')->get();
-        $slots = ['10:00 AM - 12:00 PM', '12:00 PM - 02:00 PM', '02:00 PM - 04:00 PM', '04:00 PM - 06:00 PM'];
-        $rows = [
-            ['pending', 3], ['pending', 5], ['pending', 2], ['confirmed', 1], ['confirmed', 4], ['confirmed', 6],
-            ['completed', -12], ['completed', -33], ['completed', -60], ['completed', -95], ['rejected', -20], ['cancelled', -8],
-        ];
-        foreach ($rows as $i => [$status, $off]) {
-            $user = $i === 11 ? null : ($i % 3 === 0 ? $demo : $customers[($i * 3) % $customers->count()]);
-            $created = $this->real->copy()->addDays($off - ($off > 0 ? 3 : 4))->setTime(mt_rand(10, 21), mt_rand(0, 59));
-            Carbon::setTestNow($created->gt($this->real) ? $this->real : $created);
-            TestRideBooking::create([
-                'user_id' => $user?->id, 'bike_id' => $bikes[($i * 5) % $bikes->count()]->id,
-                'name' => $user?->name ?? 'Rashed Karim (walk-in)', 'phone' => $user?->phone ?? '01755500199',
-                'preferred_date' => $this->openDay($this->real->copy()->addDays($off))->toDateString(), 'time_slot' => $slots[$i % 4],
-                'status' => $status, 'notes' => $status === 'rejected' ? 'Rider licence not valid for this engine size.' : ($i % 2 ? 'First time on a sport bike.' : null),
-            ]);
-        }
-        Carbon::setTestNow();
-    }
 
     private function bikeBookings($customers, User $demo, User $manager): void
     {

@@ -95,7 +95,7 @@
     @include('partials.navbar')
     @include('partials.cart-drawer')
 
-    <main id="main" class="@yield('main_class', 'pt-20')">
+    <main id="main" class="@yield('main_class', 'pt-28')">
         @yield('content')
     </main>
 

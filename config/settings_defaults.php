@@ -9,7 +9,7 @@ return [
         'site_name' => ['label' => 'Site name', 'type' => 'text', 'default' => 'Apex Motors', 'rules' => 'required|string|max:100'],
         'site_tagline' => ['label' => 'Tagline', 'type' => 'text', 'default' => 'Ride the extraordinary', 'rules' => 'nullable|string|max:160'],
         'established_year' => ['label' => 'Established year', 'type' => 'number', 'default' => '2008', 'rules' => 'nullable|integer|min:1900|max:2100'],
-        'site_logo' => ['label' => 'Logo', 'type' => 'image', 'default' => 'images/logo.png'],
+        'site_logo' => ['label' => 'Logo', 'type' => 'image', 'default' => null, 'hint' => 'Shown in the header. Leave empty to show the site name as text instead.'],
         'site_favicon' => ['label' => 'Favicon', 'type' => 'image', 'default' => 'images/logo-icon.png'],
     ]],
     'contact' => ['label' => 'Contact', 'icon' => 'map-pin', 'fields' => [
@@ -50,10 +50,6 @@ return [
         'service_slot_capacity' => ['label' => 'Bookings per slot', 'type' => 'number', 'default' => '3', 'rules' => 'required|integer|min:1|max:1000'],
         'service_booking_window_days' => ['label' => 'Booking window (days ahead)', 'type' => 'number', 'default' => '30', 'rules' => 'nullable|integer|min:1|max:365'],
         'service_cc_bands' => ['label' => 'Engine-size surcharge bands (JSON)', 'type' => 'textarea', 'default' => '[{"max":150,"surcharge":500},{"max":400,"surcharge":1200},{"max":700,"surcharge":2500},{"max":null,"surcharge":4500}]', 'hint' => 'JSON: [{"max":150,"surcharge":500}, ...]', 'rules' => 'nullable|json|max:1000'],
-        'test_ride_slots' => ['label' => 'Test ride time slots', 'type' => 'textarea', 'default' => "10:00 AM - 12:00 PM
-12:00 PM - 02:00 PM
-02:00 PM - 04:00 PM
-04:00 PM - 06:00 PM", 'hint' => 'One slot per line.', 'rules' => 'nullable|string|max:1000'],
         'service_closed_days' => ['label' => 'Closed days', 'type' => 'days', 'default' => 'friday'],
         'invoice_company_name' => ['label' => 'Invoice company name', 'type' => 'text', 'default' => 'Apex Motors Ltd.', 'rules' => 'nullable|string|max:150'],
         'invoice_company_address' => ['label' => 'Invoice address', 'type' => 'textarea', 'default' => null, 'rules' => 'nullable|string|max:500'],

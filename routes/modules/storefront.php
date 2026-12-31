@@ -14,6 +14,7 @@ Route::get('/about', [StaticPageController::class, 'about'])->name('about');
 Route::get('/contact', [StaticPageController::class, 'contact'])->name('contact');
 Route::post('/contact', [StaticPageController::class, 'sendContact'])->middleware('throttle:6,1,contact.send')->name('contact.send');
 Route::get('/faq', [StaticPageController::class, 'faq'])->name('faq');
+Route::get('/videos', [\App\Http\Controllers\Storefront\VideoController::class, 'index'])->name('videos.index');
 Route::get('/terms', fn () => app(\App\Http\Controllers\Storefront\CmsPageController::class)->show('terms'))->name('terms');
 Route::get('/privacy', fn () => app(\App\Http\Controllers\Storefront\CmsPageController::class)->show('privacy'))->name('privacy');
 Route::get('/pages/{slug}', [\App\Http\Controllers\Storefront\CmsPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('pages.show');
@@ -23,7 +24,6 @@ Route::get('/pages/{slug}', [\App\Http\Controllers\Storefront\CmsPageController:
 use App\Http\Controllers\Storefront\BikeBookingController;
 use App\Http\Controllers\Storefront\BikeController;
 use App\Http\Controllers\Storefront\CompareController;
-use App\Http\Controllers\Storefront\TestRideController;
 use App\Http\Controllers\Storefront\WishlistController;
 
 // Bikes
@@ -43,8 +43,3 @@ Route::delete('/compare/{bike:slug}', [CompareController::class, 'remove'])->nam
 // Wishlist
 Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 Route::get('/wishlist', [WishlistController::class, 'index'])->middleware('auth')->name('wishlist.index');
-
-// Test ride
-Route::get('/test-ride', [TestRideController::class, 'index'])->name('test-ride.index');
-Route::post('/test-ride', [TestRideController::class, 'store'])->middleware(['auth', 'throttle:10,1,test-ride.store'])->name('test-ride.store');
-Route::delete('/test-ride/{testRide}', [TestRideController::class, 'destroy'])->middleware('auth')->name('test-ride.destroy');

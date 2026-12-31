@@ -30,7 +30,7 @@ class SeoController extends Controller
                 ['parts.index', '0.9', 'daily'],
                 ['service.index', '0.8', 'weekly'],
                 ['service.packages', '0.6', 'weekly'],
-                ['test-ride.index', '0.6', 'monthly'],
+                ['videos.index', '0.5', 'weekly'],
                 ['compare.index', '0.4', 'monthly'],
                 ['about', '0.5', 'monthly'],
                 ['contact', '0.6', 'monthly'],

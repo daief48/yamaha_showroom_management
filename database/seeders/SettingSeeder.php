@@ -35,7 +35,6 @@ class SettingSeeder extends Seeder
             'service' => [
                 'service_time_slots' => "09:00 - 11:00\n11:00 - 13:00\n14:00 - 16:00\n16:00 - 18:00",
                 'service_slot_capacity' => '3', 'service_closed_days' => 'friday', 'service_booking_window_days' => '30',
-                'test_ride_slots' => "10:00 AM - 12:00 PM\n12:00 PM - 02:00 PM\n02:00 PM - 04:00 PM\n04:00 PM - 06:00 PM",
                 'invoice_company_name' => 'Apex Motors Ltd.',
                 'invoice_company_address' => 'House 12, Road 5, Banani, Dhaka 1213, Bangladesh',
                 'invoice_bin' => '001234567-0101',

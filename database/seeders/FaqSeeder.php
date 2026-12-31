@@ -10,7 +10,6 @@ class FaqSeeder extends Seeder
     public function run(): void
     {
         $rows = [
-            ['How do I book a test ride?', 'Open any bike page and click "Book a test ride", or visit the Test Ride page, choose the bike, a date and a time slot. Our team will confirm by phone or SMS. Please bring your valid driving licence.'],
             ['Can I buy a motorcycle on EMI?', 'Yes. Use the EMI calculator on any bike page to estimate monthly instalments. We work with partner banks and NBFIs; typical down payment is 20% with tenure up to 48 months. Our sales team will guide you through the paperwork.'],
             ['What documents are needed to purchase a bike?', 'You need your NID or passport copy, two passport-size photographs and a valid driving licence. Registration and tax token are handled by our team after purchase; fees are quoted upfront.'],
             ['Do you sell used motorcycles?', 'We list inspected pre-owned bikes with service history, odometer reading and owner count. Each used bike passes a 40-point check and includes a 3-month service warranty.'],

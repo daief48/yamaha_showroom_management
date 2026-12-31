@@ -38,7 +38,6 @@ class ViewServiceProvider extends ServiceProvider
             if (auth()->check()) {
                 $pending = \App\Enums\BookingStatus::Pending->value;
                 $tally = [
-                    'test_rides' => fn () => \App\Models\TestRideBooking::where('status', $pending)->count(),
                     'bike_bookings' => fn () => \App\Models\BikeBooking::where('status', $pending)->count(),
                     'service_bookings' => fn () => \App\Models\ServiceBooking::where('status', $pending)->count(),
                     'orders' => fn () => \App\Models\Order::where('status', \App\Enums\OrderStatus::Pending->value)->count(),

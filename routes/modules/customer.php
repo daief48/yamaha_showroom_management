@@ -27,7 +27,6 @@ Route::middleware(['auth', 'customer'])->group(function () {
         Route::get('/bike-bookings', [MyActivityController::class, 'bikeBookings'])->name('customer.bike-bookings.index');
         Route::patch('/bike-bookings/{booking}/cancel', [MyActivityController::class, 'cancelBikeBooking'])->name('customer.bike-bookings.cancel');
         Route::get('/bike-bookings/{booking}/invoice', [MyActivityController::class, 'bikeBookingInvoice'])->name('customer.bike-bookings.invoice');
-        Route::get('/test-rides', [MyActivityController::class, 'testRides'])->name('customer.test-rides.index');
 
         Route::get('/services', [MyServiceController::class, 'index'])->name('customer.services.index');
         Route::get('/services/{booking}', [MyServiceController::class, 'show'])->name('customer.services.show');

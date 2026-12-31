@@ -10,7 +10,7 @@ class BookingStatusRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->hasPermission($this->routeIs('admin.test-rides.*') ? 'testrides.manage' : 'bookings.manage');
+        return (bool) $this->user()?->hasPermission('bookings.manage');
     }
 
     public function rules(): array

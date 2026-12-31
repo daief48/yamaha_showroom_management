@@ -92,11 +92,6 @@ class User extends Authenticatable
         return $this->hasMany(ServiceBooking::class);
     }
 
-    public function testRideBookings(): HasMany
-    {
-        return $this->hasMany(TestRideBooking::class);
-    }
-
     public function bikeBookings(): HasMany
     {
         return $this->hasMany(BikeBooking::class);

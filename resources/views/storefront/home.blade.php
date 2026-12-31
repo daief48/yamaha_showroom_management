@@ -243,14 +243,26 @@
         <div class="grid gap-10 p-8 sm:p-14 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:p-20">
             <div>
                 <p class="eyebrow mb-5">Your move</p>
-                <h2 class="display-lg">Feel the <span class="text-outline">power</span> before you pay</h2>
-                <p class="mt-5 max-w-lg text-white/70">Book a free test ride on any bike in our lineup, then spread the cost with easy EMI plans tailored to your budget.</p>
+                <h2 class="display-lg">Own it the <span class="text-outline">smart</span> way</h2>
+                <p class="mt-5 max-w-lg text-white/70">Explore our full lineup and spread the cost with easy EMI plans tailored to your budget — then keep it running with our race-grade service center.</p>
             </div>
             <div class="flex flex-col gap-4 sm:flex-row lg:flex-col">
-                <a href="{{ url('/test-ride') }}" class="btn-primary btn-lg" data-magnetic><i data-lucide="gauge" class="h-5 w-5"></i> Book a test ride</a>
-                <a href="{{ url('/bikes') }}" class="btn-ghost btn-lg"><i data-lucide="calculator" class="h-5 w-5"></i> Plan your EMI</a>
+                <a href="{{ url('/bikes') }}" class="btn-primary btn-lg" data-magnetic><i data-lucide="bike" class="h-5 w-5"></i> Explore bikes</a>
+                <a href="{{ url('/service/book') }}" class="btn-ghost btn-lg"><i data-lucide="wrench" class="h-5 w-5"></i> Book a service</a>
             </div>
         </div>
     </div>
 </section>
+
+{{-- ============ VIDEOS / VLOG ============ --}}
+@if (($videos ?? collect())->isNotEmpty())
+<section class="container-x py-20">
+    <x-section-heading eyebrow="Watch" title="Videos <span class='text-outline'>&amp; vlog</span>" text="Walkarounds, honest reviews and life around the showroom — tap play to watch." :link="url('/videos')" link-label="All videos" />
+    <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
+        @foreach ($videos as $video)
+            @include('storefront.videos._card', ['video' => $video])
+        @endforeach
+    </div>
+</section>
+@endif
 @endsection

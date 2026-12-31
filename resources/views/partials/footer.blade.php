@@ -22,7 +22,7 @@
     <div class="container-x relative py-20">
         <div class="grid gap-14 lg:grid-cols-12">
             <div class="lg:col-span-4">
-                <a href="{{ url('/') }}" class="text-white">@include('partials.logo')</a>
+                <a href="{{ url('/') }}" class="text-white">@include('partials.logo', ['imgClass' => 'h-14 w-auto', 'textClass' => 'font-display text-2xl font-bold uppercase tracking-tight'])</a>
                 <p class="mt-6 max-w-sm text-sm leading-relaxed text-muted">{{ setting('site_tagline', 'Premium superbikes, genuine parts and race-grade service under one roof. Built for riders who refuse to settle.') }}</p>
                 <div class="mt-8 flex gap-2">
                     @foreach ($social as [$icon, $href, $label])
@@ -39,7 +39,7 @@
                     <ul class="space-y-3 text-sm text-muted">
                         <li><a class="transition hover:text-white" href="{{ url('/bikes') }}">All bikes</a></li>
                         <li><a class="transition hover:text-white" href="{{ url('/compare') }}">Compare</a></li>
-                        <li><a class="transition hover:text-white" href="{{ url('/test-ride') }}">Test ride</a></li>
+                        <li><a class="transition hover:text-white" href="{{ url('/videos') }}">Videos</a></li>
                         <li><a class="transition hover:text-white" href="{{ url('/wishlist') }}">Wishlist</a></li>
                     </ul>
                 </div>

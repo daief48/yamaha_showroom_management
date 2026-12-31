@@ -17,7 +17,6 @@ return [
         ['label' => 'Bikes', 'icon' => 'bike', 'route' => 'admin.bikes.index', 'permission' => 'bikes.manage'],
         ['label' => 'Brands', 'icon' => 'badge-check', 'route' => 'admin.brands.index', 'permission' => 'brands.manage'],
         ['label' => 'Bike Categories', 'icon' => 'layers', 'route' => ['admin.bike-categories.index', 'admin.categories.index'], 'permission' => 'categories.manage'],
-        ['label' => 'Test Rides', 'icon' => 'gauge', 'route' => ['admin.test-rides.index', 'admin.testrides.index'], 'permission' => 'testrides.manage', 'badge' => 'test_rides'],
         ['label' => 'Bike Bookings', 'icon' => 'calendar-check', 'route' => ['admin.bike-bookings.index', 'admin.bookings.index'], 'permission' => 'bookings.manage', 'badge' => 'bike_bookings'],
     ]],
     ['group' => 'Spare Parts & Stock', 'items' => [
@@ -44,6 +43,7 @@ return [
     ]],
     ['group' => 'Content', 'items' => [
         ['label' => 'Banners', 'icon' => 'image', 'route' => 'admin.banners.index', 'permission' => 'content.manage'],
+        ['label' => 'Videos / Blog', 'icon' => 'video', 'route' => 'admin.videos.index', 'permission' => 'content.manage'],
         ['label' => 'Pages', 'icon' => 'file-text', 'route' => 'admin.pages.index', 'permission' => 'content.manage'],
         ['label' => 'FAQs', 'icon' => 'circle-help', 'route' => 'admin.faqs.index', 'permission' => 'content.manage'],
         ['label' => 'Notifications', 'icon' => 'bell', 'route' => 'admin.notifications.index', 'permission' => 'notifications.manage'],

@@ -20,7 +20,6 @@ class RolePermissionSeeder extends Seeder
         'payments.manage' => ['Manage payments & refunds', 'Sales'],
         'delivery.manage' => ['Manage delivery', 'Sales'],
         'coupons.manage' => ['Manage coupons', 'Sales'],
-        'testrides.manage' => ['Manage test rides & bike bookings', 'Sales'],
         'services.manage' => ['Manage services', 'Workshop'],
         'bookings.manage' => ['Manage service bookings', 'Workshop'],
         'mechanics.manage' => ['Manage mechanics', 'Workshop'],
@@ -40,7 +39,7 @@ class RolePermissionSeeder extends Seeder
         'manager' => ['Manager', 'Runs the showroom day to day', ['*', '-users.manage', '-settings.manage']],
         'sales' => ['Sales Executive', 'Bikes, orders, customers and bookings', [
             'dashboard.view', 'bikes.manage', 'brands.manage', 'categories.manage', 'inventory.manage', 'orders.manage',
-            'payments.manage', 'delivery.manage', 'coupons.manage', 'testrides.manage', 'customers.manage', 'reviews.manage', 'reports.view',
+            'payments.manage', 'delivery.manage', 'coupons.manage', 'customers.manage', 'reviews.manage', 'reports.view',
         ]],
         'workshop' => ['Workshop Manager', 'Service center operations', [
             'dashboard.view', 'services.manage', 'bookings.manage', 'mechanics.manage', 'garage.manage', 'parts.manage', 'inventory.manage', 'customers.manage',

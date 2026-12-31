@@ -8,7 +8,7 @@ use App\Models\BikeBooking;
 use App\Services\InvoiceService;
 use Illuminate\Http\Request;
 
-/** Read-mostly lists: my orders, bike bookings, test rides. */
+/** Read-mostly lists: my orders, bike bookings. */
 class MyActivityController extends Controller
 {
     use \Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -39,10 +39,5 @@ class MyActivityController extends Controller
         $this->authorize('view', $booking);
 
         return $invoices->downloadBikeBooking($booking);
-    }
-
-    public function testRides(Request $request)
-    {
-        return view('customer.test-rides', ['rides' => $request->user()->testRideBookings()->with('bike')->latest('preferred_date')->paginate(10)]);
     }
 }

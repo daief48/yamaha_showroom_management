@@ -10,6 +10,7 @@ use App\Models\BikeCategory;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Service;
+use App\Models\Video;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
@@ -25,6 +26,7 @@ class HomeController extends Controller
             'featuredParts' => $this->safe('products', fn () => Product::active()->featured()->with('brand')->latest()->limit(8)->get()),
             'packages' => $this->safe('services', fn () => Service::where('is_active', true)->where('is_package', true)->orderBy('base_price')->limit(3)->get()),
             'reviews' => $this->safe('reviews', fn () => Review::approved()->where('rating', '>=', 4)->whereNotNull('body')->with('user')->latest()->limit(9)->get()),
+            'videos' => $this->safe('videos', fn () => Video::active()->limit(6)->get()),
             'stats' => $this->stats(),
         ];
 

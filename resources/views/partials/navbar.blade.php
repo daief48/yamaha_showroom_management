@@ -1,12 +1,15 @@
 @php
     $links = [
-        ['Bikes', url('/bikes'), 'bikes*', [['Browse all bikes', url('/bikes'), 'Explore the full lineup'], ['Compare bikes', url('/compare'), 'Side-by-side specs'], ['Book a test ride', url('/test-ride'), 'Feel it before you buy']]],
+        ['Bikes', url('/bikes'), 'bikes*', [['Browse all bikes', url('/bikes'), 'Explore the full lineup'], ['Compare bikes', url('/compare'), 'Side-by-side specs'], ['Watch videos', url('/videos'), 'See them in action']]],
         ['Spare Parts', url('/parts'), 'parts*', null],
         ['Service', url('/service'), 'service*', [['Service center', url('/service'), 'Certified workshop'], ['Packages', url('/service/packages'), 'Transparent pricing'], ['Book a service', url('/service/book'), 'Pick a slot online']]],
-        ['Test Ride', url('/test-ride'), 'test-ride*', null],
+        ['Videos', url('/videos'), 'videos*', null],
         ['About', url('/about'), 'about', null],
         ['Contact', url('/contact'), 'contact', null],
     ];
+    // Top utility strip (above the navbar): showroom location + phone.
+    $barPhone = setting('showroom_phone', setting('phone', '+880 1700-000000'));
+    $barAddress = setting('showroom_address', setting('address', '123 Speedway Avenue, Tejgaon, Dhaka 1208'));
     $user = auth()->user();
     // Staff/admins are never treated as a logged-in customer on the storefront — the admin
     // panel is a completely separate session. Show them the guest UI here.
@@ -17,8 +20,22 @@
 <header class="fixed inset-x-0 top-0 z-50 transition-all duration-500"
         :class="scrolled ? 'bg-ink-950/75 backdrop-blur-xl border-b border-white/8 shadow-[0_10px_40px_-20px_rgba(0,0,0,.9)]' : 'bg-transparent border-b border-transparent [text-shadow:0_1px_12px_rgba(0,0,0,.35)]'"
         @mouseleave="mega=null">
+    {{-- Top utility strip: location + phone. Collapses away once the page is scrolled. --}}
+    <div class="overflow-hidden border-b border-white/10 bg-ink-950/50 backdrop-blur-md transition-all duration-500 motion-reduce:transition-none"
+         :class="scrolled ? 'max-h-0 border-transparent opacity-0' : 'max-h-12 opacity-100'">
+        <div class="container-x flex h-9 items-center justify-between gap-3 text-[11px] sm:text-xs">
+            <span class="flex min-w-0 items-center gap-1.5 text-white/70">
+                <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 text-brand-500"></i>
+                <span class="truncate">{{ $barAddress }}</span>
+            </span>
+            <a href="tel:{{ preg_replace('/[^\d+]/', '', $barPhone) }}" class="flex shrink-0 items-center gap-1.5 font-medium text-white/85 transition hover:text-white">
+                <i data-lucide="phone" class="h-3.5 w-3.5 shrink-0 text-brand-500"></i>
+                <span>{{ $barPhone }}</span>
+            </a>
+        </div>
+    </div>
     <div class="container-x flex items-center justify-between transition-all duration-500" :class="scrolled ? 'h-16' : 'h-20'">
-        <a href="{{ url('/') }}" class="text-white" aria-label="{{ setting('site_name', 'Apex Motors') }} home">@include('partials.logo')</a>
+        <a href="{{ url('/') }}" class="origin-left text-white transition-transform duration-500 motion-reduce:transition-none" :class="scrolled ? 'scale-90' : 'scale-100'" aria-label="{{ setting('site_name', 'Apex Motors') }} home">@include('partials.logo', ['imgClass' => 'h-14 w-auto', 'textClass' => 'font-display text-2xl font-bold uppercase tracking-tight'])</a>
 
         <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
             @foreach ($links as [$label, $href, $pattern, $children])
@@ -119,7 +136,7 @@
     <div class="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-500/20 blur-[120px]"></div>
     <div class="container-x relative flex min-h-full flex-col pb-10">
         <div class="flex h-20 items-center justify-between">
-            <a href="{{ url('/') }}" class="text-white">@include('partials.logo')</a>
+            <a href="{{ url('/') }}" class="text-white">@include('partials.logo', ['imgClass' => 'h-12 w-auto'])</a>
             <button type="button" @click="mobile=false" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15" aria-label="Close menu"><i data-lucide="x" class="h-5 w-5"></i></button>
         </div>
         <nav class="mt-6 flex flex-1 flex-col gap-1" aria-label="Mobile">

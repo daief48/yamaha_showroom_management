@@ -58,17 +58,6 @@
         </div>
     </div>
 
-    @if ($testRides->isNotEmpty())
-        <div class="card p-6">
-            <h2 class="font-display text-lg font-semibold">Upcoming test rides</h2>
-            <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                @foreach ($testRides as $t)
-                    <div class="rounded-xl border border-white/10 p-4"><p class="font-medium">{{ $t->bike?->name ?? 'Bike' }}</p><p class="text-xs text-muted">{{ $t->preferred_date->format('d M Y') }} · {{ $t->time_slot }}</p></div>
-                @endforeach
-            </div>
-        </div>
-    @endif
-
     <div class="card p-6">
         <div class="flex items-center justify-between"><h2 class="font-display text-lg font-semibold">Recent activity</h2><a href="{{ route('customer.notifications.index') }}" class="text-xs text-brand-400 hover:underline">All notifications</a></div>
         <ul class="mt-4 divide-y divide-white/10">

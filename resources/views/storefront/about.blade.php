@@ -12,7 +12,7 @@
                 <h2 class="display-lg" data-split>More than a showroom</h2>
                 <div class="prose-dark mt-8 space-y-4 reveal">
                     <p>{{ setting('site_name', 'Apex Motors') }} is a one-stop destination for superbikes, genuine spare parts and expert servicing. Every machine on our floor is hand-picked, inspected and backed by transparent pricing.</p>
-                    <p>Our workshop is staffed by factory-trained mechanics who treat every bike as if it were their own. From your first test ride to your hundredth service, we are with you for the whole journey.</p>
+                    <p>Our workshop is staffed by factory-trained mechanics who treat every bike as if it were their own. From your first visit to your hundredth service, we are with you for the whole journey.</p>
                 </div>
                 <div class="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-10">
                     <x-stat-counter :value="max(1, now()->year - (int) setting('established_year', 2008))" label="Years" />
@@ -38,7 +38,7 @@
     <section class="container-x py-16">
         <div class="glass flex flex-col items-start justify-between gap-6 rounded-card p-10 md:flex-row md:items-center">
             <div><h2 class="font-display text-3xl font-bold uppercase">Come say hello</h2><p class="mt-2 text-muted">{{ setting('showroom_address', setting('address', '123 Speedway Avenue, Tejgaon, Dhaka 1208')) }}</p></div>
-            <div class="flex gap-3"><a href="{{ url('/contact') }}" class="btn-primary">Get in touch</a><a href="{{ url('/test-ride') }}" class="btn-ghost">Book a test ride</a></div>
+            <div class="flex gap-3"><a href="{{ url('/contact') }}" class="btn-primary">Get in touch</a><a href="{{ url('/bikes') }}" class="btn-ghost">Explore bikes</a></div>
         </div>
     </section>
 @endsection

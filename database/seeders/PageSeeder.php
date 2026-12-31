@@ -53,7 +53,7 @@ HTML],
 <li>Order and payment records. We never see or store your card number; online payments are handled by the payment gateway.</li>
 </ul>
 <h2>How we use it</h2>
-<p>We use your information to process orders, schedule services and test rides, send order and service updates, and respond to your enquiries. We send promotional messages only if you opt in.</p>
+<p>We use your information to process orders, schedule services, send order and service updates, and respond to your enquiries. We send promotional messages only if you opt in.</p>
 <h2>Sharing</h2>
 <p>We share data only with delivery partners and payment gateways as needed to fulfil your order, or when required by law. We do not sell personal data.</p>
 <h2>Your rights</h2>

@@ -4,11 +4,11 @@
 @section('panel_eyebrow', 'Join the pack')
 @section('panel_title_1', 'Join')
 @section('panel_title_2', 'The pack')
-@section('panel_text', 'Create an account to order parts, book services and test rides in a few clicks.')
+@section('panel_text', 'Create an account to order parts and book services in a few clicks.')
 
 @section('content')
             <h1 class="font-display text-3xl font-bold text-white">Create your account</h1>
-            <p class="mt-2 text-sm text-muted">Order parts, book services and test rides in a few clicks.</p>
+            <p class="mt-2 text-sm text-muted">Order parts and book services in a few clicks.</p>
 
             <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5" novalidate>
                 @csrf

@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\Admin\TestRideController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'admin'])->group(function () {
@@ -36,12 +35,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'admin'])->gro
         Route::get('transactions', [InventoryController::class, 'transactions'])->name('transactions');
         Route::get('transactions/export', [InventoryController::class, 'export'])->name('export');
         Route::post('{type}/{id}/adjust', [InventoryController::class, 'adjust'])->whereIn('type', ['product', 'bike'])->whereNumber('id')->name('adjust');
-    });
-
-    Route::middleware('permission:testrides.manage')->group(function () {
-        Route::get('test-rides', [TestRideController::class, 'index'])->name('test-rides.index');
-        Route::get('test-rides/{testRide}', [TestRideController::class, 'show'])->name('test-rides.show')->whereNumber('testRide');
-        Route::patch('test-rides/{testRide}/status', [TestRideController::class, 'updateStatus'])->name('test-rides.status')->whereNumber('testRide');
     });
 
     Route::middleware('permission:bookings.manage')->group(function () {

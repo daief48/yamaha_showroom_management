@@ -63,11 +63,6 @@ class Bike extends Model
         return $this->belongsToMany(Product::class, 'bike_compatibilities');
     }
 
-    public function testRideBookings(): HasMany
-    {
-        return $this->hasMany(TestRideBooking::class);
-    }
-
     public function bookings(): HasMany
     {
         return $this->hasMany(BikeBooking::class);

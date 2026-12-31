@@ -48,7 +48,6 @@ class StaticPageController extends Controller
 
         if ($faqs->isEmpty()) {
             $faqs = collect([
-                ['How do I book a test ride?', 'Open any bike page and press "Book a Test Ride", or visit the Test Ride page. Pick a date and time slot and our team will confirm by phone.'],
                 ['Which payment methods do you accept?', 'We accept Cash on Delivery, bKash, Nagad and cards via SSLCommerz. Bike bookings can be secured with a refundable token amount.'],
                 ['Can I finance a bike with EMI?', 'Yes. Use the EMI calculator on any bike page to estimate monthly instalments. Our sales team will guide you through bank partners and paperwork.'],
                 ['How long does delivery of spare parts take?', 'Inside Dhaka typically 1-2 working days, outside Dhaka 3-5 working days. You can follow your order on the Track Order page.'],

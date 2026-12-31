@@ -1,11 +1,10 @@
 @extends('layouts.app')
-@section('main_class', 'pt-24')
+@section('main_class', 'pt-28')
 @php
     $nav = [
         ['customer.dashboard', 'layout-dashboard', 'Overview', 'customer.dashboard'],
         ['customer.orders.index', 'shopping-bag', 'My Orders', 'customer.orders.*'],
         ['customer.bike-bookings.index', 'calendar-check', 'Bike Bookings', 'customer.bike-bookings.*'],
-        ['customer.test-rides.index', 'gauge', 'Test Rides', 'customer.test-rides.*'],
         ['customer.services.index', 'wrench', 'Service Appointments', 'customer.services.*'],
         ['customer.service-history', 'history', 'Service History', 'customer.service-history'],
         ['garage.index', 'warehouse', 'My Garage', 'garage.*'],

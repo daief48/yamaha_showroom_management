@@ -116,30 +116,22 @@ class ReportService
     public function bikes(Carbon $from, Carbon $to): array
     {
         $bookings = DB::table('bike_bookings')->whereBetween('created_at', [$from, $to]);
-        $rides = DB::table('test_ride_bookings')->whereBetween('created_at', [$from, $to]);
         $bStatus = (clone $bookings)->selectRaw('status, count(*) as c, sum(amount_paid) as s')->groupBy('status')->get();
-        $rStatus = (clone $rides)->selectRaw('status, count(*) as c')->groupBy('status')->get();
         $topBooked = DB::table('bike_bookings')->join('bikes', 'bikes.id', '=', 'bike_bookings.bike_id')
             ->whereBetween('bike_bookings.created_at', [$from, $to])
             ->selectRaw('bikes.name as name, count(*) as c, sum(bike_bookings.amount_paid) as s')->groupBy('bikes.name')->orderByDesc('c')->limit(10)->get();
-        $topRides = DB::table('test_ride_bookings')->join('bikes', 'bikes.id', '=', 'test_ride_bookings.bike_id')
-            ->whereBetween('test_ride_bookings.created_at', [$from, $to])
-            ->selectRaw('bikes.name as name, count(*) as c')->groupBy('bikes.name')->orderByDesc('c')->limit(10)->get();
         $viewed = DB::table('bikes')->whereNull('deleted_at')->orderByDesc('views')->limit(10)->get(['name', 'views', 'stock']);
         $series = $this->series((clone $bookings)->get(['created_at']), $from, $to, 'created_at', null);
         $st = fn ($v) => \App\Enums\BookingStatus::tryFrom((string) $v)?->label() ?? ucfirst((string) $v);
 
         return [
-            'kpis' => ['Bike bookings' => $bStatus->sum('c'), 'Deposits collected' => money($bStatus->sum('s')), 'Test rides' => $rStatus->sum('c')],
+            'kpis' => ['Bike bookings' => $bStatus->sum('c'), 'Deposits collected' => money($bStatus->sum('s'))],
             'charts' => [
                 ['title' => 'Bike bookings over time', 'type' => 'bar', 'labels' => array_keys($series), 'data' => array_column(array_values($series), 'count'), 'wide' => true],
-                ['title' => 'Test rides by status', 'type' => 'doughnut', 'labels' => $rStatus->map(fn ($r) => $st($r->status))->all(), 'data' => $rStatus->pluck('c')->map(fn ($v) => (int) $v)->all()],
             ],
             'tables' => [
                 'booking_status' => ['title' => 'Bike bookings by status', 'headers' => ['Status', 'Bookings', 'Deposits'], 'rows' => $bStatus->map(fn ($r) => [$st($r->status), $r->c, number_format((float) $r->s, 2, '.', '')])->all()],
-                'ride_status' => ['title' => 'Test rides by status', 'headers' => ['Status', 'Test rides'], 'rows' => $rStatus->map(fn ($r) => [$st($r->status), $r->c])->all()],
                 'top_booked' => ['title' => 'Most booked bikes', 'headers' => ['Bike', 'Bookings', 'Deposits'], 'rows' => $topBooked->map(fn ($r) => [$r->name, $r->c, number_format((float) $r->s, 2, '.', '')])->all()],
-                'top_rides' => ['title' => 'Most test-ridden bikes', 'headers' => ['Bike', 'Test rides'], 'rows' => $topRides->map(fn ($r) => [$r->name, $r->c])->all()],
                 'top_viewed' => ['title' => 'Most viewed bikes (all time)', 'headers' => ['Bike', 'Views', 'Stock'], 'rows' => $viewed->map(fn ($r) => [$r->name, $r->views, $r->stock])->all()],
             ],
         ];

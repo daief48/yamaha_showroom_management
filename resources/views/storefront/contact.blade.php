@@ -34,7 +34,7 @@
                 <x-input name="name" label="Your name" required autocomplete="name" placeholder="John Rider" />
                 <x-input name="email" type="email" label="Email" required autocomplete="email" placeholder="you@example.com" />
                 <x-input name="phone" type="tel" label="Phone" autocomplete="tel" placeholder="+880 1XXX-XXXXXX" />
-                <x-input name="subject" label="Subject" required placeholder="Test ride enquiry" />
+                <x-input name="subject" label="Subject" required placeholder="Service enquiry" />
             </div>
             <x-textarea name="message" label="Message" rows="6" required placeholder="Tell us how we can help…" />
             <div class="hidden" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>

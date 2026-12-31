@@ -17,6 +17,13 @@ use RuntimeException;
 
 class BikeBookingController extends Controller
 {
+    /** Allowed next states per current state. */
+    public const TRANSITIONS = [
+        'pending' => ['confirmed', 'rejected', 'cancelled'],
+        'confirmed' => ['completed', 'cancelled'],
+        'rejected' => [], 'completed' => [], 'cancelled' => [],
+    ];
+
     public function index(Request $request)
     {
         $bookings = BikeBooking::query()->with(['bike.brand', 'user'])
@@ -33,7 +40,7 @@ class BikeBookingController extends Controller
 
     public function show(BikeBooking $bikeBooking)
     {
-        return view('admin.bike-bookings.show', ['booking' => $bikeBooking->load(['bike.brand', 'user']), 'next' => TestRideController::TRANSITIONS[$bikeBooking->status->value]]);
+        return view('admin.bike-bookings.show', ['booking' => $bikeBooking->load(['bike.brand', 'user']), 'next' => self::TRANSITIONS[$bikeBooking->status->value]]);
     }
 
     public function invoice(BikeBooking $bikeBooking, InvoiceService $invoices)
@@ -44,7 +51,7 @@ class BikeBookingController extends Controller
     public function updateStatus(BookingStatusRequest $request, BikeBooking $bikeBooking, InventoryService $inventory)
     {
         $new = BookingStatus::from($request->validated('status'));
-        if (! in_array($new->value, TestRideController::TRANSITIONS[$bikeBooking->status->value], true)) {
+        if (! in_array($new->value, self::TRANSITIONS[$bikeBooking->status->value], true)) {
             return back()->with('error', "Cannot change a {$bikeBooking->status->label()} booking to {$new->label()}.");
         }
 

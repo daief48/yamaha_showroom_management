@@ -31,7 +31,6 @@ class DashboardController extends Controller
             'unread' => $user->unreadNotifications()->count(),
             'recentOrders' => $user->orders()->latest()->take(4)->get(),
             'activity' => $user->notifications()->latest()->take(6)->get(),
-            'testRides' => $user->testRideBookings()->with('bike')->whereDate('preferred_date', '>=', today())->orderBy('preferred_date')->take(3)->get(),
         ]);
     }
 }

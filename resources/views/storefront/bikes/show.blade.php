@@ -145,7 +145,6 @@
                     @else
                         <a href="{{ route('login') }}" class="btn-primary btn-lg"><i data-lucide="calendar-check" class="h-5 w-5"></i> Log in to book</a>
                     @endauth
-                    <a href="{{ route('test-ride.index', ['bike' => $bike->slug]) }}" class="btn-ghost btn-lg"><i data-lucide="key-round" class="h-5 w-5"></i> Book a test ride</a>
                     @if ($whatsappUrl)<a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="btn-ghost btn-lg"><i data-lucide="message-circle" class="h-5 w-5"></i> WhatsApp inquiry</a>@endif
                     <button type="button" data-compare data-slug="{{ $bike->slug }}" data-id="{{ $bike->id }}" data-name="{{ $bike->name }}" data-image="{{ $bike->thumbnail_url }}"
                         class="btn-ghost btn-lg [&.is-active]:border-brand-500 [&.is-active]:bg-brand-500/15"><i data-lucide="git-compare" class="h-5 w-5"></i> <span data-compare-label>{{ $inCompare ? 'Added' : 'Compare' }}</span></button>
