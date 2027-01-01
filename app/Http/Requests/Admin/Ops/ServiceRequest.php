@@ -33,7 +33,7 @@ class ServiceRequest extends FormRequest
             'includes' => ['array', 'max:30'],
             'includes.*' => ['string', 'max:150'],
             'is_active' => ['boolean'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'file', 'extensions:jpg,jpeg,png,webp,gif', 'max:2048'],
         ];
     }
 }

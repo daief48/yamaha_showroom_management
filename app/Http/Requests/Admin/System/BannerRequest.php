@@ -16,7 +16,7 @@ class BannerRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:150'],
             'subtitle' => ['nullable', 'string', 'max:300'],
-            'image' => [$this->route('banner') ? 'nullable' : 'required', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'image' => [$this->route('banner') ? 'nullable' : 'required', 'file', 'extensions:jpg,jpeg,png,webp,gif', 'max:4096'],
             'cta_text' => ['nullable', 'string', 'max:60'],
             'cta_url' => ['nullable', 'string', 'max:255', 'regex:#^(https?://|/|\#)#i'],
             'sort' => ['nullable', 'integer', 'min:0', 'max:65535'],

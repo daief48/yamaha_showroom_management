@@ -30,7 +30,7 @@ class BikeRequest extends FormRequest
     public function rules(): array
     {
         $bike = $this->route('bike');
-        $img = ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'];
+        $img = ['extensions:jpg,jpeg,png,webp,gif', 'max:4096'];
 
         return [
             'brand_id' => ['required', 'exists:brands,id'],

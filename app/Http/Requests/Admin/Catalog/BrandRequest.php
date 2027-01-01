@@ -23,7 +23,7 @@ class BrandRequest extends FormRequest
             'country' => ['nullable', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['boolean'],
-            'logo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'logo' => ['nullable', 'file', 'extensions:jpg,jpeg,png,webp,gif', 'max:4096'],
         ];
     }
 }

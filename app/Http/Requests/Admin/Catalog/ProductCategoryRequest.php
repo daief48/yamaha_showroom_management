@@ -48,7 +48,7 @@ class ProductCategoryRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'sort' => ['integer', 'min:0', 'max:65000'],
             'is_active' => ['boolean'],
-            'image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'image' => ['nullable', 'file', 'extensions:jpg,jpeg,png,webp,gif', 'max:4096'],
         ];
     }
 }

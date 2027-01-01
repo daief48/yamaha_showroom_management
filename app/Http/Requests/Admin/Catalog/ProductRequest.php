@@ -20,7 +20,7 @@ class ProductRequest extends FormRequest
     public function rules(): array
     {
         $product = $this->route('product');
-        $img = ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'];
+        $img = ['extensions:jpg,jpeg,png,webp,gif', 'max:4096'];
 
         return [
             'name' => ['required', 'string', 'max:180'],

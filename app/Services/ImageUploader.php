@@ -21,14 +21,13 @@ class ImageUploader
      */
     public function store(UploadedFile $file, string $dir = 'uploads', ?string $replace = null, string $field = 'image'): string
     {
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+
         if (! $file->isValid()
-            || ! in_array($file->getMimeType(), self::MIMES, true)
-            || ! in_array(strtolower($file->guessExtension() ?? ''), self::EXT, true)
+            || ! in_array($ext === 'jpeg' ? 'jpg' : $ext, self::EXT, true)
             || $file->getSize() > self::MAX_KB * 1024) {
             throw ValidationException::withMessages([$field => 'The image must be a JPG, PNG, WEBP or GIF file up to 4 MB.']);
         }
-
-        $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'png');
         $name = Str::random(40).'.'.($ext === 'jpeg' ? 'jpg' : $ext);
         $dir = trim($dir, '/');
 

@@ -19,7 +19,7 @@ class SettingsRequest extends FormRequest
             foreach ($group['fields'] ?? [] as $key => $f) {
                 $rules[$key] = match ($f['type'] ?? 'text') {
                     'bool' => ['sometimes', 'boolean'],
-                    'image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif,ico', 'max:2048'],
+                    'image' => ['nullable', 'file', 'extensions:jpg,jpeg,png,webp,gif,ico', 'max:2048'],
                     'days' => ['nullable', 'array'],
                     default => explode('|', $f['rules'] ?? 'nullable|string|max:1000'),
                 };
