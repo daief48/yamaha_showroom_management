@@ -43,17 +43,5 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->report(function (\Throwable $e) {
-            $req = request();
-            if ($req->is('admin/settings') || $req->is('admin/settings/*')) {
-                $dump = date('Y-m-d H:i:s') . "\n"
-                    . get_class($e) . ': ' . $e->getMessage() . "\n"
-                    . $e->getFile() . ':' . $e->getLine() . "\n"
-                    . implode("\n", array_slice(explode("\n", $e->getTraceAsString()), 0, 15)) . "\n"
-                    . 'POST keys: ' . implode(',', array_keys($req->all())) . "\n"
-                    . 'FILES keys: ' . implode(',', array_keys($req->allFiles())) . "\n"
-                    . str_repeat('-', 60) . "\n";
-                @file_put_contents(public_path('settings-error.log'), $dump, FILE_APPEND);
-            }
-        });
+        //
     })->create();
