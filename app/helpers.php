@@ -1,7 +1,7 @@
 <?php
 
 use App\Services\SettingsService;
-use Illuminate\Support\Facades\Storage;
+
 
 if (! function_exists('setting')) {
     /** setting('site_name', 'Apex Motors') — reads from the settings table (cached). */
@@ -29,7 +29,7 @@ if (! function_exists('asset_url')) {
             if (is_file(public_path($clean))) {
                 return asset($clean);
             }
-            if (str_starts_with($clean, 'storage/') ? is_file(public_path($clean)) : Storage::disk('public')->exists($clean)) {
+            if (str_starts_with($clean, 'storage/') ? is_file(public_path($clean)) : is_file(storage_path('app/public/'.$clean))) {
                 return asset('storage/'.ltrim(preg_replace('#^storage/#', '', $clean), '/'));
             }
         }
