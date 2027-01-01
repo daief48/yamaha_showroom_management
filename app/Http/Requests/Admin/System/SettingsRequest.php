@@ -15,15 +15,15 @@ class SettingsRequest extends FormRequest
     public function rules(): array
     {
         $rules = [];
-        foreach (config('settings_defaults') as $group) {
-            foreach ($group['fields'] as $key => $f) {
-                $rules[$key] = match ($f['type']) {
+        foreach (config('settings_defaults', []) as $group) {
+            foreach ($group['fields'] ?? [] as $key => $f) {
+                $rules[$key] = match ($f['type'] ?? 'text') {
                     'bool' => ['sometimes', 'boolean'],
                     'image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif,ico', 'max:2048'],
                     'days' => ['nullable', 'array'],
                     default => explode('|', $f['rules'] ?? 'nullable|string|max:1000'),
                 };
-                if ($f['type'] === 'days') {
+                if (($f['type'] ?? '') === 'days') {
                     $rules[$key.'.*'] = ['in:saturday,sunday,monday,tuesday,wednesday,thursday,friday'];
                 }
             }
