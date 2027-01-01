@@ -155,6 +155,12 @@ export function registerUi(Alpine) {
     Alpine.data('adminShell', () => ({
         sidebar: false, collapsed: localStorage.getItem('admin.collapsed') === '1',
         toggleCollapse() { this.collapsed = !this.collapsed; localStorage.setItem('admin.collapsed', this.collapsed ? '1' : '0'); },
+        init() {
+            requestAnimationFrame(() => {
+                const active = document.querySelector('aside nav [data-sidebar-active]');
+                if (active) active.scrollIntoView({ block: 'center', behavior: 'instant' });
+            });
+        },
     }));
     Alpine.data('notificationCenter', (unread = 0) => ({
         open: false, unread,
