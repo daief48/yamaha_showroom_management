@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\GoogleReviewController;
 use App\Http\Controllers\Admin\VideoController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'admin'])->gro
     Route::middleware('permission:content.manage')->group(function () {
         Route::resource('banners', BannerController::class)->except('show');
         Route::resource('videos', VideoController::class)->except('show');
+        Route::resource('google-reviews', GoogleReviewController::class)->except('show');
         Route::resource('pages', PageController::class)->except('show');
         Route::post('faqs/{faq}/move/{direction}', [FaqController::class, 'move'])->whereIn('direction', ['up', 'down'])->name('faqs.move');
         Route::resource('faqs', FaqController::class)->except('show');

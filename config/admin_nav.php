@@ -39,6 +39,7 @@ return [
         ['label' => 'Customers', 'icon' => 'users', 'route' => 'admin.customers.index', 'permission' => 'customers.manage'],
         ['label' => 'Customer Garage', 'icon' => 'warehouse', 'route' => 'admin.garage.index', 'permission' => 'garage.manage'],
         ['label' => 'Reviews', 'icon' => 'star', 'route' => 'admin.reviews.index', 'permission' => 'reviews.manage'],
+        ['label' => 'Google Reviews', 'icon' => 'message-square-quote', 'route' => 'admin.google-reviews.index', 'permission' => 'content.manage'],
         ['label' => 'Messages', 'icon' => 'mail', 'route' => 'admin.contact-messages.index', 'permission' => 'content.manage', 'badge' => 'messages'],
     ]],
     ['group' => 'Content', 'items' => [

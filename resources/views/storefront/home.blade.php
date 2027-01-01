@@ -209,27 +209,79 @@
     </div>
 </section>
 
-{{-- ============ TESTIMONIALS ============ --}}
-@if ($reviews->isNotEmpty())
-<section class="py-20">
-    <div class="container-x">
-        <x-section-heading eyebrow="Rider stories" title="Loved on <span class='text-outline'>every road</span>" />
-        <div data-swiper-wrap class="relative">
-            <div class="swiper" data-swiper='{"slidesPerView":1,"spaceBetween":22,"autoplay":true,"pagination":true,"breakpoints":{"768":{"slidesPerView":2},"1100":{"slidesPerView":3}}}'>
-                <div class="swiper-wrapper pb-14">
-                    @foreach ($reviews as $r)
-                        <figure class="swiper-slide !h-auto">
-                            <div class="card flex h-full flex-col p-7">
-                                <x-rating :value="$r->rating" size="md" />
-                                @if ($r->title)<p class="mt-5 font-display text-lg font-semibold">{{ $r->title }}</p>@endif
-                                <blockquote class="mt-3 line-clamp-5 flex-1 text-sm leading-relaxed text-white/70">“{{ $r->body }}”</blockquote>
-                                <figcaption class="mt-6 flex items-center gap-3 border-t border-white/8 pt-5"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-500 text-sm font-bold uppercase">{{ mb_substr($r->user?->name ?? 'R', 0, 1) }}</span><span><span class="block text-sm font-semibold">{{ $r->user?->name ?? 'Verified rider' }}</span><span class="block text-xs text-muted">Verified customer</span></span></figcaption>
+{{-- ============ GOOGLE REVIEWS ============ --}}
+@if (($googleReviews ?? collect())->isNotEmpty())
+@php $grAvg = round($googleReviews->avg('rating'), 1); @endphp
+<section class=”py-20”>
+    <div class=”container-x”>
+        <div class=”mb-12 flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left”>
+            {{-- Google “G” logo --}}
+            <div class=”flex items-center gap-3”>
+                <svg class=”h-10 w-10” viewBox=”0 0 48 48”><path d=”M44.5 20H24v8.5h11.7C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z” fill=”#4285F4”/><path d=”M4.6 14.5l7 5.1C13.5 15.5 18.3 12 24 12c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 15.4 2 8 7.3 4.6 14.5z” fill=”#EA4335”/><path d=”M24 46c5.4 0 10.3-1.8 14.1-5l-6.5-5.5C29.5 37.1 26.9 38 24 38c-6 0-11.1-4-12.9-9.5l-7 5.4C7.6 40.8 15.2 46 24 46z” fill=”#34A853”/><path d=”M44.5 20H24v8.5h11.7c-1 3.2-3 5.8-5.7 7.5l6.5 5.5C40.6 37.6 46 31.4 46 24c0-1.3-.2-2.7-.5-4z” fill=”#FBBC05”/></svg>
+                <div>
+                    <p class=”font-display text-2xl font-bold”>Google Reviews</p>
+                    <div class=”flex items-center gap-2”>
+                        <x-rating :value=”$grAvg” :size=”'md'” />
+                        <span class=”text-sm text-muted”>{{ $grAvg }} out of 5 · {{ $googleReviews->count() }} reviews</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div data-swiper-wrap class=”relative”>
+            <div class=”swiper” data-swiper='{“slidesPerView”:1,”spaceBetween”:22,”autoplay”:true,”pagination”:true,”breakpoints”:{“768”:{“slidesPerView”:2},”1100”:{“slidesPerView”:3}}}'>
+                <div class=”swiper-wrapper pb-14”>
+                    @foreach ($googleReviews as $gr)
+                        <figure class=”swiper-slide !h-auto”>
+                            <div class=”card flex h-full flex-col p-7”>
+                                <div class=”flex items-center gap-1”>
+                                    @for ($s = 1; $s <= 5; $s++)
+                                        <svg class=”h-5 w-5 {{ $s <= $gr->rating ? 'text-amber-400' : 'text-white/15' }}” fill=”currentColor” viewBox=”0 0 24 24”><path d=”m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z”/></svg>
+                                    @endfor
+                                </div>
+                                <blockquote class=”mt-4 line-clamp-5 flex-1 text-sm leading-relaxed text-white/70”>”{{ $gr->body }}”</blockquote>
+                                <figcaption class=”mt-6 flex items-center gap-3 border-t border-white/8 pt-5”>
+                                    <span class=”flex h-10 w-10 items-center justify-center rounded-full bg-brand-500 text-sm font-bold uppercase”>{{ $gr->initial }}</span>
+                                    <span>
+                                        <span class=”block text-sm font-semibold”>{{ $gr->reviewer_name }}</span>
+                                        <span class=”flex items-center gap-1 text-xs text-muted”>
+                                            <svg class=”h-3 w-3” viewBox=”0 0 48 48”><path d=”M44.5 20H24v8.5h11.7C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z” fill=”#4285F4”/><path d=”M4.6 14.5l7 5.1C13.5 15.5 18.3 12 24 12c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 15.4 2 8 7.3 4.6 14.5z” fill=”#EA4335”/><path d=”M24 46c5.4 0 10.3-1.8 14.1-5l-6.5-5.5C29.5 37.1 26.9 38 24 38c-6 0-11.1-4-12.9-9.5l-7 5.4C7.6 40.8 15.2 46 24 46z” fill=”#34A853”/><path d=”M44.5 20H24v8.5h11.7c-1 3.2-3 5.8-5.7 7.5l6.5 5.5C40.6 37.6 46 31.4 46 24c0-1.3-.2-2.7-.5-4z” fill=”#FBBC05”/></svg>
+                                            {{ $gr->source === 'google' ? 'Google Review' : 'Verified' }}
+                                            @if ($gr->reviewed_at) · {{ $gr->reviewed_at->diffForHumans() }} @endif
+                                        </span>
+                                    </span>
+                                </figcaption>
                             </div>
                         </figure>
                     @endforeach
                 </div>
             </div>
-            <div class="swiper-pagination !bottom-0"></div>
+            <div class=”swiper-pagination !bottom-0”></div>
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- ============ TESTIMONIALS (product reviews) ============ --}}
+@if ($reviews->isNotEmpty())
+<section class=”py-20”>
+    <div class=”container-x”>
+        <x-section-heading eyebrow=”Rider stories” title=”Loved on <span class='text-outline'>every road</span>” />
+        <div data-swiper-wrap class=”relative”>
+            <div class=”swiper” data-swiper='{“slidesPerView”:1,”spaceBetween”:22,”autoplay”:true,”pagination”:true,”breakpoints”:{“768”:{“slidesPerView”:2},”1100”:{“slidesPerView”:3}}}'>
+                <div class=”swiper-wrapper pb-14”>
+                    @foreach ($reviews as $r)
+                        <figure class=”swiper-slide !h-auto”>
+                            <div class=”card flex h-full flex-col p-7”>
+                                <x-rating :value=”$r->rating” size=”md” />
+                                @if ($r->title)<p class=”mt-5 font-display text-lg font-semibold”>{{ $r->title }}</p>@endif
+                                <blockquote class=”mt-3 line-clamp-5 flex-1 text-sm leading-relaxed text-white/70”>”{{ $r->body }}”</blockquote>
+                                <figcaption class=”mt-6 flex items-center gap-3 border-t border-white/8 pt-5”><span class=”flex h-10 w-10 items-center justify-center rounded-full bg-brand-500 text-sm font-bold uppercase”>{{ mb_substr($r->user?->name ?? 'R', 0, 1) }}</span><span><span class=”block text-sm font-semibold”>{{ $r->user?->name ?? 'Verified rider' }}</span><span class=”block text-xs text-muted”>Verified customer</span></span></figcaption>
+                            </div>
+                        </figure>
+                    @endforeach
+                </div>
+            </div>
+            <div class=”swiper-pagination !bottom-0”></div>
         </div>
     </div>
 </section>
